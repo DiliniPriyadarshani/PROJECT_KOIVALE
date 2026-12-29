@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">{{ user.role }} Workspace</span>
+      <h1>Welcome, {{ user.full_name }}</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if user.role == 'Customer' %}
+      <a href="{{ url_for('enquiries.create_enquiry') }}" class="btn-koi-primary">New Enquiry &#8599;</a>
+      <a href="{{ url_for('public.explore') }}" class="btn-koi-secondary">Explore Fish</a>
+      {% elif user.role in ('Admin', 'Employee') %}
+      <a href="{{ url_for('mortality.record_mortality') }}" class="btn-koi-primary">Record Mortality &#8599;</a>
+      <a href="{{ url_for('batches.create_batch') }}" class="btn-koi-secondary">New Batch</a>
+      {% else %}
+      <a href="{{ url_for('stock.list_stock') }}" class="btn-koi-primary">Monitor Stock &#8599;</a>
+      <a href="{{ url_for('tanks.list_tanks') }}" class="btn-koi-secondary">View Tanks</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if user.role == 'Customer' %}
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">My Enquiries</div>
+        <div class="koi-stat-value">{{ summary.total_enquiries | num }}</div>
+        <div class="koi-stat-note">Submitted online</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Pending Review</div>
+        <div class="koi-stat-value">{{ summary.pending_enquiries | num }}</div>
+        <div class="koi-stat-note">New or in review</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Quotations</div>
+        <div class="koi-stat-value">{{ summary.total_quotations | num }}</div>
+        <div class="koi-stat-note">Issued to your account</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Awaiting Reply</div>
+        <div class="koi-stat-value">{{ summary.awaiting_response | num }}</div>
+        <div class="koi-stat-note">Ready to accept/reject</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="koi-table-wrap">
+        <div class="d-flex justify-content-between align-items-center p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Recent Enquiries</h2>
+          <a href="{{ url_for('enquiries.list_enquiries') }}" class="small text-gold">View all &rarr;</a>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead><tr><th>Code</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for e in recent_enquiries %}
+              <tr>
+                <td><a href="{{ url_for('enquiries.detail_enquiry', enquiry_id=e.id) }}" class="fw-semibold text-cream">{{ e.enquiry_code }}</a></td>
+                <td class="text-muted-koi small">{{ e.created_at }}</td>
+                <td><span class="koi-badge koi-badge-{{ e.status|lower|replace(' ', '') }}"><span class="dot"></span>{{ e.status }}</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center text-muted-koi py-4">No enquiries submitted yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="koi-table-wrap">
+        <div class="d-flex justify-content-between align-items-center p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Recent Quotations</h2>
+          <a href="{{ url_for('quotations.list_quotations') }}" class="small text-gold">View all &rarr;</a>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead><tr><th>Code</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for q in recent_quotations %}
+              <tr>
+                <td><a href="{{ url_for('quotations.detail_quotation', quotation_id=q.id) }}" class="fw-semibold text-cream">{{ q.quotation_code }}</a></td>
+                <td class="text-cream">{{ q.grand_total | money }}</td>
+                <td><span class="koi-badge koi-badge-{{ q.status|lower }}"><span class="dot"></span>{{ q.status }}</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center text-muted-koi py-4">No quotations received yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Staff / Admin / Owner Core Operations Overview -->
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Active Tanks</div>
+        <div class="koi-stat-value">{{ summary.active_tanks | num }}</div>
+        <div class="koi-stat-note"><a href="{{ url_for('tanks.list_tanks') }}">Manage tanks &rarr;</a></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Active Batches</div>
+        <div class="koi-stat-value">{{ summary.active_batches | num }}</div>
+        <div class="koi-stat-note"><a href="{{ url_for('batches.list_batches') }}">View batches &rarr;</a></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Live Stock</div>
+        <div class="koi-stat-value">{{ summary.total_stock | num }}</div>
+        <div class="koi-stat-note"><a href="{{ url_for('stock.list_stock') }}">Check stock &rarr;</a></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Mortality (30d)</div>
+        <div class="koi-stat-value" style="color: #F3A997;">{{ summary.mortality_30d | num }}</div>
+        <div class="koi-stat-note"><a href="{{ url_for('mortality.list_mortality') }}">Mortality log &rarr;</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="{% if user.role in ('Admin', 'Owner') %}col-lg-6{% else %}col-12{% endif %}">
+      <div class="koi-table-wrap">
+        <div class="d-flex justify-content-between align-items-center p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Recent Mortality Entries</h2>
+          <a href="{{ url_for('mortality.list_mortality') }}" class="small text-gold">View all &rarr;</a>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead><tr><th>Date</th><th>Batch</th><th>Count</th><th>Note</th></tr></thead>
+            <tbody>
+              {% for m in recent_mortality %}
+              <tr>
+                <td class="small text-muted-koi">{{ m.record_date }}</td>
+                <td class="fw-semibold text-cream">{{ m.batch_code }}</td>
+                <td class="text-koi fw-semibold">-{{ m.count | num }}</td>
+                <td class="small text-muted-koi">{{ m.cause_note[:45] }}{% if m.cause_note|length > 45 %}...{% endif %}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-center text-muted-koi py-4">No mortality records yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    {% if user.role in ('Admin', 'Owner') %}
+    <div class="col-lg-6">
+      <div class="koi-table-wrap">
+        <div class="d-flex justify-content-between align-items-center p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Latest Enquiries ({{ summary.open_enquiries | num }} open)</h2>
+          <a href="{{ url_for('enquiries.list_enquiries') }}" class="small text-gold">View all &rarr;</a>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead><tr><th>Code</th><th>Customer</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for e in recent_enquiries %}
+              <tr>
+                <td><a href="{{ url_for('enquiries.detail_enquiry', enquiry_id=e.id) }}" class="fw-semibold text-cream">{{ e.enquiry_code }}</a></td>
+                <td>{{ e.customer_name }}</td>
+                <td><span class="koi-badge koi-badge-{{ e.status|lower|replace(' ', '') }}"><span class="dot"></span>{{ e.status }}</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center text-muted-koi py-4">No enquiries logged yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

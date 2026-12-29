@@ -1,0 +1,1684 @@
+/* ============================================================================
+   KOIVALE Design System — Dark Emerald Green & Gold
+   Single source of truth for variables, typography, components, and Bootstrap overrides.
+   ============================================================================ */
+
+:root {
+  --bg-deepest: #051814;   /* navbar */
+  --bg-dark:    #061D16;   /* page background */
+  --bg-main:    #0A2D27;   /* main sections */
+  --bg-hero:    #0F2E27;   /* hero */
+  --surface:    #1C2F28;   /* cards */
+  --surface-2:  #1C4139;   /* raised shapes, hero oval */
+
+  --gold:       #C5A45B;   /* accent, small headings, icons */
+  --gold-light: #DCC385;   /* button gradient start */
+  --cream:      #E8D8AD;   /* highlighted headings */
+  --text:       #F5F3EC;   /* main text */
+  --text-muted: #B8C2BC;   /* body text */
+
+  --koi:        #C45B3D;   /* fish accent, use sparingly */
+  --success:    #7BC99A;   /* status dot */
+  --warning:    #E2B963;
+  --danger:     #D97864;
+  --border:     rgba(245, 243, 236, 0.14);
+  --border-gold: rgba(197, 164, 91, 0.48);
+
+  --btn-gold: linear-gradient(135deg, #DCC385, #C7A65F);
+
+  /* Override Bootstrap 5 core tokens */
+  --bs-body-bg: var(--bg-dark);
+  --bs-body-color: var(--text);
+  --bs-body-font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bs-border-color: var(--border);
+  --bs-primary: var(--gold);
+  --bs-primary-rgb: 197, 164, 91;
+  --bs-link-color: var(--cream);
+  --bs-link-hover-color: var(--gold-light);
+  --bs-secondary-color: var(--text-muted);
+  --bs-tertiary-bg: var(--surface);
+  --bs-emphasis-color: var(--text);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-dark);
+  color: var(--text);
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.65;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Ambient blurred koi pond backdrop under deep green veil */
+.pond-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle at 78% 18%, rgba(28, 65, 57, 0.45), transparent 52%),
+    radial-gradient(circle at 18% 72%, rgba(196, 91, 61, 0.08), transparent 46%),
+    url("../img/hero-koi-pond.jpg") center / cover no-repeat;
+  filter: blur(10px) saturate(0.95);
+  transform: scale(1.06);
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.pond-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 24, 20, 0.88) 0%,
+    rgba(6, 29, 22, 0.84) 40%,
+    rgba(10, 45, 39, 0.90) 100%
+  );
+  pointer-events: none;
+}
+
+/* Typography */
+h1, h2, h3, h4, .font-serif {
+  font-family: "Playfair Display", Georgia, serif;
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.text-cream { color: var(--cream) !important; }
+.text-gold { color: var(--gold) !important; }
+.text-muted-koi { color: var(--text-muted) !important; }
+.text-koi { color: var(--koi) !important; }
+.text-success-koi { color: var(--success) !important; }
+
+.section-label {
+  display: inline-block;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+}
+
+a {
+  color: var(--cream);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--gold-light);
+}
+
+/* Centred max 1200px container */
+.koi-container {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+main.page-main {
+  flex: 1 0 auto;
+  padding-top: 6.25rem;
+  padding-bottom: 4.5rem;
+}
+
+main.page-main.home-main {
+  padding-top: 0;
+}
+
+/* ============================================================================
+   Navbar (dark, floats rounded on scroll)
+   ============================================================================ */
+.koi-navbar-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  padding: 0;
+  transition: padding 0.28s ease;
+}
+
+.koi-navbar {
+  background: rgba(5, 24, 20, 0.90);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 0;
+  transition: all 0.28s ease;
+}
+
+.koi-navbar-wrap.scrolled {
+  padding: 0.75rem 1.25rem 0;
+}
+
+.koi-navbar-wrap.scrolled .koi-navbar {
+  max-width: 1200px;
+  margin: 0 auto;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+  padding: 0.55rem 1.25rem;
+  background: rgba(5, 24, 20, 0.94);
+}
+
+/* Logo Box */
+.koi-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.koi-logo-box {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--gold);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(28, 65, 57, 0.55);
+  color: var(--cream);
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.koi-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.koi-brand-name {
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.22em;
+  color: var(--text);
+}
+
+.koi-brand-sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+.koi-navbar .nav-link {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.45rem 0.75rem !important;
+  border-radius: 999px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.koi-navbar .nav-link:hover,
+.koi-navbar .nav-link.active {
+  color: var(--cream);
+  background: rgba(28, 65, 57, 0.45);
+}
+
+.koi-nav-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(28, 47, 40, 0.75);
+  border: 1px solid var(--border);
+}
+
+.koi-nav-user .role-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.navbar-toggler {
+  border-color: var(--border) !important;
+  padding: 0.35rem 0.55rem;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 2px rgba(197, 164, 91, 0.45);
+}
+
+.navbar-toggler-icon {
+  filter: invert(92%) sepia(10%) saturate(300%) hue-rotate(15deg);
+}
+
+/* Dropdown overrides */
+.dropdown-menu {
+  background-color: var(--bg-deepest);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.5rem;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.dropdown-item {
+  color: var(--text-muted);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.85rem;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus,
+.dropdown-item.active {
+  background-color: var(--surface-2);
+  color: var(--cream);
+}
+
+.dropdown-divider {
+  border-top-color: var(--border);
+}
+
+/* ============================================================================
+   Buttons
+   ============================================================================ */
+.btn-koi-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--btn-gold);
+  color: var(--bg-main) !important;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border: none;
+  border-radius: 12px;
+  padding: 0.7rem 1.4rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-koi-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(197, 164, 91, 0.25);
+  filter: brightness(1.04);
+  color: var(--bg-deepest) !important;
+}
+
+.btn-koi-primary:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+
+.btn-koi-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: var(--cream) !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.68rem 1.35rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-koi-secondary:hover {
+  border-color: var(--gold);
+  background: rgba(28, 65, 57, 0.4);
+  color: var(--text) !important;
+  transform: translateY(-1px);
+}
+
+.btn-koi-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: rgba(196, 91, 61, 0.16);
+  color: #F3A997 !important;
+  font-weight: 500;
+  font-size: 0.88rem;
+  border: 1px solid rgba(196, 91, 61, 0.45);
+  border-radius: 12px;
+  padding: 0.55rem 1.05rem;
+  transition: all 0.2s ease;
+}
+
+.btn-koi-danger:hover {
+  background: rgba(196, 91, 61, 0.32);
+  border-color: var(--koi);
+  color: var(--text) !important;
+}
+
+.btn-koi-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: transparent;
+  color: var(--cream) !important;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  padding: 0.42rem 1.15rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-koi-pill:hover {
+  background: rgba(197, 164, 91, 0.14);
+  border-color: var(--gold-light);
+  color: var(--text) !important;
+}
+
+.btn-sm-koi {
+  padding: 0.42rem 0.88rem;
+  font-size: 0.82rem;
+  border-radius: 10px;
+}
+
+/* ============================================================================
+   Cards & Surfaces
+   ============================================================================ */
+.koi-card {
+  background: rgba(28, 47, 40, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 1.65rem;
+  transition: border-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.koi-card-hover:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+}
+
+.koi-card-static {
+  background: rgba(28, 47, 40, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 1.75rem;
+}
+
+.koi-stat-card {
+  background: linear-gradient(160deg, rgba(28, 65, 57, 0.62), rgba(28, 47, 40, 0.78));
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 1.5rem;
+  height: 100%;
+  transition: border-color 0.22s ease, transform 0.22s ease;
+}
+
+.koi-stat-card:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-3px);
+}
+
+.koi-stat-value {
+  font-family: "Playfair Display", serif;
+  font-size: 2.15rem;
+  font-weight: 600;
+  color: var(--cream);
+  line-height: 1.1;
+  margin-top: 0.35rem;
+}
+
+.koi-stat-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.koi-stat-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 0.45rem;
+}
+
+/* Badges */
+.koi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background: rgba(5, 24, 20, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.28rem 0.78rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.koi-badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: inline-block;
+}
+
+.koi-badge-active .dot,
+.koi-badge-ready .dot,
+.koi-badge-accepted .dot,
+.koi-badge-success .dot { background: var(--success); }
+
+.koi-badge-growing .dot,
+.koi-badge-inreview .dot,
+.koi-badge-sent .dot,
+.koi-badge-maintenance .dot,
+.koi-badge-warning .dot { background: var(--gold); }
+
+.koi-badge-new .dot,
+.koi-badge-quoted .dot { background: var(--cream); }
+
+.koi-badge-inactive .dot,
+.koi-badge-closed .dot,
+.koi-badge-draft .dot { background: var(--text-muted); }
+
+.koi-badge-rejected .dot,
+.koi-badge-danger .dot { background: var(--koi); }
+
+.koi-badge-gold {
+  border-color: var(--border-gold);
+  color: var(--cream);
+}
+
+/* ============================================================================
+   Hero Section
+   ============================================================================ */
+.koi-hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  padding: 7.5rem 0 4.5rem;
+  background:
+    linear-gradient(90deg, rgba(6, 29, 22, 0.94) 0%, rgba(10, 45, 39, 0.76) 52%, rgba(15, 46, 39, 0.56) 100%),
+    url("../img/hero-koi-pond.jpg") center / cover no-repeat;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* Home page ambient background video with dark emerald blur for readability */
+.home-video-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg-dark);
+}
+
+.home-video-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(2px) brightness(0.74) saturate(1.05);
+  transform: scale(1.03);
+}
+
+.home-video-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 24, 20, 0.50) 0%,
+    rgba(6, 29, 22, 0.44) 50%,
+    rgba(10, 45, 39, 0.68) 100%
+  );
+}
+
+.koi-hero.has-video-bg {
+  min-height: 100vh;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(6, 29, 22, 0.38) 0%,
+    rgba(5, 24, 20, 0.24) 65%,
+    rgba(5, 24, 20, 0.48) 100%
+  );
+}
+
+.koi-hero-centered {
+  max-width: 820px;
+}
+
+.koi-hero.has-video-bg .koi-hero-title {
+  text-shadow: 0 4px 28px rgba(5, 24, 20, 0.55);
+}
+
+.koi-hero.has-video-bg .koi-hero-copy {
+  max-width: 640px;
+  color: rgba(245, 243, 236, 0.86);
+  text-shadow: 0 2px 16px rgba(5, 24, 20, 0.55);
+}
+
+.koi-hero-steps-bar {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  align-items: center;
+  gap: 0.75rem 2.25rem;
+  max-width: 780px;
+  padding: 1.15rem 2.1rem;
+  border-radius: 999px;
+  background: rgba(5, 24, 20, 0.50);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-gold);
+}
+
+.koi-hero-step-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  white-space: nowrap;
+}
+
+.koi-hero-step-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  right: -1.15rem;
+  height: 56%;
+  width: 1px;
+  background: var(--border);
+}
+
+.koi-hero-step-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+
+.koi-hero-step-text {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--cream);
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 767.98px) {
+  .koi-hero-steps-bar {
+    grid-template-columns: 1fr;
+    border-radius: 24px;
+    padding: 1.1rem 1.5rem;
+    gap: 0.65rem;
+    text-align: left;
+  }
+  .koi-hero-step-item::after {
+    display: none;
+  }
+}
+
+.koi-hero-title {
+  font-size: clamp(2.5rem, 5vw, 4.1rem);
+  line-height: 1.08;
+  margin-bottom: 1.25rem;
+  color: var(--text);
+}
+
+.koi-hero-title span {
+  color: var(--cream);
+  font-style: italic;
+}
+
+.koi-hero-copy {
+  font-size: 1.06rem;
+  color: var(--text-muted);
+  max-width: 540px;
+  margin-bottom: 2rem;
+}
+
+.koi-hero-oval {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+  border-radius: 50% / 44%;
+  padding: 12px;
+  border: 1px solid var(--border-gold);
+  background: linear-gradient(160deg, rgba(28, 65, 57, 0.7), rgba(5, 24, 20, 0.7));
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.48);
+}
+
+.koi-hero-oval img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50% / 44%;
+  display: block;
+}
+
+.koi-hero-floating {
+  position: absolute;
+  bottom: 24px;
+  left: -16px;
+  background: rgba(5, 24, 20, 0.92);
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 0.75rem 1.05rem;
+  backdrop-filter: blur(10px);
+}
+
+/* Sections */
+.koi-section {
+  padding: 5rem 0;
+}
+
+.koi-section-alt {
+  background: rgba(10, 45, 39, 0.45);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.koi-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.koi-page-header h1 {
+  font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+  margin: 0;
+}
+
+/* Species Catalogue Cards */
+.species-card {
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.species-card-img-wrap {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  background: var(--bg-deepest);
+}
+
+.species-card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.species-card:hover .species-card-img-wrap img {
+  transform: scale(1.05);
+}
+
+.species-card-body {
+  padding: 1.45rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.species-detail-img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 24px;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-deepest);
+}
+
+/* ============================================================================
+   Forms (dark surface, cream labels, gold focus — zero white panels)
+   ============================================================================ */
+.form-label, label.koi-label {
+  color: var(--cream);
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: 0.4rem;
+}
+
+.form-control,
+.form-select {
+  background-color: rgba(5, 24, 20, 0.78) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  border-radius: 12px;
+  padding: 0.65rem 0.92rem;
+  font-size: 0.94rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control::placeholder {
+  color: rgba(184, 194, 188, 0.52) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 3px rgba(197, 164, 91, 0.22) !important;
+  outline: none !important;
+  background-color: rgba(5, 24, 20, 0.92) !important;
+}
+
+.form-select option {
+  background-color: var(--bg-deepest);
+  color: var(--text);
+}
+
+.form-control[readonly], .form-control:disabled {
+  background-color: rgba(28, 47, 40, 0.5) !important;
+  color: var(--text-muted) !important;
+}
+
+.form-text {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.form-check-input {
+  background-color: rgba(5, 24, 20, 0.85);
+  border-color: var(--border-gold);
+}
+
+.form-check-input:checked {
+  background-color: var(--gold);
+  border-color: var(--gold);
+}
+
+.form-check-input:focus {
+  box-shadow: 0 0 0 3px rgba(197, 164, 91, 0.25);
+}
+
+/* ============================================================================
+   Tables (dark surface, subtle gold header, no white panels)
+   ============================================================================ */
+.koi-table-wrap {
+  background: rgba(28, 47, 40, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.koi-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.koi-table thead th {
+  background: rgba(5, 24, 20, 0.72);
+  color: var(--cream);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.koi-table tbody td {
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid rgba(245, 243, 236, 0.08);
+  vertical-align: middle;
+}
+
+.koi-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.koi-table tbody tr:hover {
+  background: rgba(28, 65, 57, 0.35);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* Sub-nav pills inside app */
+.koi-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.5rem;
+}
+
+.koi-subnav a {
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  background: rgba(5, 24, 20, 0.55);
+  transition: all 0.2s ease;
+}
+
+.koi-subnav a:hover,
+.koi-subnav a.active {
+  color: var(--bg-deepest);
+  background: var(--btn-gold);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+/* Alerts / Flash Messages */
+.koi-alert {
+  border-radius: 16px;
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  background: rgba(28, 47, 40, 0.92);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.koi-alert-success { border-color: rgba(123, 201, 154, 0.55); }
+.koi-alert-danger  { border-color: rgba(196, 91, 61, 0.65); }
+.koi-alert-warning { border-color: rgba(197, 164, 91, 0.65); }
+.koi-alert-info    { border-color: rgba(232, 216, 173, 0.45); }
+
+.koi-alert .btn-close {
+  filter: invert(1) grayscale(100%) brightness(180%);
+  opacity: 0.7;
+}
+
+/* Dark Modals */
+.modal-content {
+  background: var(--bg-main);
+  border: 1px solid var(--border-gold);
+  border-radius: 24px;
+  color: var(--text);
+}
+
+.modal-header, .modal-footer {
+  border-color: var(--border);
+}
+
+.modal-header .btn-close {
+  filter: invert(1);
+}
+
+/* Empty State */
+.koi-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--text-muted);
+}
+
+.koi-empty h4 {
+  color: var(--cream);
+  margin-bottom: 0.5rem;
+}
+
+/* Quotation Document & Print View */
+.quotation-sheet {
+  background: rgba(10, 45, 39, 0.72);
+  border: 1px solid var(--border-gold);
+  border-radius: 24px;
+  padding: 2.2rem;
+}
+
+/* Progress bar for tank capacity */
+.koi-progress {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(5, 24, 20, 0.8);
+  overflow: hidden;
+  border: 1px solid rgba(245, 243, 236, 0.08);
+}
+
+.koi-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--cream));
+}
+
+.koi-progress-bar.over {
+  background: linear-gradient(90deg, var(--koi), #E37F65);
+}
+
+/* Demo account helper pills on login */
+.demo-creds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.demo-cred-btn {
+  text-align: left;
+  background: rgba(5, 24, 20, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.65rem 0.85rem;
+  color: var(--text);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.demo-cred-btn:hover {
+  border-color: var(--gold);
+  background: rgba(28, 65, 57, 0.45);
+}
+
+.demo-cred-btn strong {
+  display: block;
+  color: var(--cream);
+  font-size: 0.82rem;
+}
+
+/* Footer */
+.koi-footer {
+  background: rgba(5, 24, 20, 0.94);
+  border-top: 1px solid var(--border);
+  padding: 3rem 0 2rem;
+  margin-top: auto;
+}
+
+.koi-footer a {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.koi-footer a:hover {
+  color: var(--cream);
+}
+
+/* Dynamic item rows */
+.item-row-card {
+  background: rgba(5, 24, 20, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+  .koi-navbar-wrap.scrolled {
+    padding: 0.5rem 0.6rem 0;
+  }
+  .koi-navbar-wrap.scrolled .koi-navbar {
+    border-radius: 20px;
+  }
+  .koi-navbar .navbar-collapse {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+  }
+  .koi-hero {
+    min-height: auto;
+    padding-top: 6.5rem;
+  }
+  .koi-hero-oval {
+    max-width: 300px;
+    margin-top: 2.5rem;
+  }
+  .koi-hero-floating {
+    left: 12px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .demo-creds-grid {
+    grid-template-columns: 1fr;
+  }
+  .koi-card, .koi-card-static, .quotation-sheet {
+    padding: 1.25rem;
+  }
+  .species-detail-img {
+    height: 260px;
+  }
+}
+
+/* Print Styles for Quotations */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .pond-backdrop, .pond-overlay, .koi-navbar-wrap, .koi-footer, .no-print {
+    display: none !important;
+  }
+  main.page-main {
+    padding-top: 0 !important;
+  }
+  .quotation-sheet, .koi-table-wrap {
+    background: #ffffff !important;
+    border: 1px solid #ccc !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+  }
+  .quotation-sheet h1, .quotation-sheet h2, .quotation-sheet h3,
+  .quotation-sheet .text-cream, .quotation-sheet .text-gold,
+  .koi-table thead th, .koi-table tbody td {
+    color: #111111 !important;
+    background: transparent !important;
+    border-color: #ddd !important;
+  }
+}
+
+/* Contact pages use a charcoal palette while the shared site theme stays intact. */
+.page-main.contact-page {
+  color: #f5f5f5;
+  background: linear-gradient(155deg, #090a0b 0%, #17191c 52%, #0d0e10 100%);
+}
+
+.contact-page .koi-card-static,
+.contact-page .koi-table-wrap {
+  color: #f5f5f5;
+  background: linear-gradient(145deg, rgba(42, 44, 48, 0.98), rgba(29, 31, 34, 0.98));
+  border-color: #51545a;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+}
+
+.contact-page .koi-page-header {
+  border-color: #484b50;
+}
+
+.contact-page .text-muted-koi {
+  color: #c9cbd0 !important;
+}
+
+.contact-page .section-label,
+.contact-page .text-gold,
+.contact-page .koi-empty h4 {
+  color: var(--gold) !important;
+}
+
+.contact-page .form-label,
+.contact-page label.koi-label {
+  color: #f5f5f5;
+}
+
+.contact-page .form-control,
+.contact-page .form-select {
+  color: #f7f7f7 !important;
+  background-color: #151618 !important;
+  border-color: #676a70 !important;
+}
+
+.contact-page .form-control::placeholder {
+  color: #b9bbc0 !important;
+}
+
+.contact-page .form-control:focus,
+.contact-page .form-select:focus {
+  background-color: #111214 !important;
+  border-color: var(--gold) !important;
+}
+
+.contact-page .form-control[readonly],
+.contact-page .form-control:disabled {
+  color: #e1e2e4 !important;
+  background-color: #292b2f !important;
+}
+
+.contact-page .contact-message-panel {
+  color: #f5f5f5;
+  background: #17181b;
+  border: 1px solid #51545a;
+}
+
+.contact-page .contact-message-reply {
+  background: #242629;
+  border-color: var(--border-gold);
+}
+
+.contact-page .koi-table {
+  color: #f5f5f5;
+}
+
+.contact-page .koi-table thead th {
+  color: var(--cream);
+  background: #151618;
+  border-color: #51545a;
+}
+
+.contact-page .koi-table tbody td {
+  border-color: rgba(225, 226, 228, 0.12);
+}
+
+.contact-page .koi-table tbody tr:hover {
+  background: rgba(220, 222, 225, 0.07);
+}
+
+.contact-page .koi-subnav a {
+  color: #d2d3d6;
+  background: #17181b;
+  border-color: #55585e;
+}
+
+.contact-page .koi-subnav a:hover,
+.contact-page .koi-subnav a.active {
+  color: #121212;
+  background: var(--btn-gold);
+  border-color: transparent;
+}
+
+.contact-page .koi-badge {
+  color: #f5f5f5;
+  background: #17181b;
+  border-color: #55585e;
+}
+
+.contact-page .koi-badge-active .dot,
+.contact-page .koi-badge-ready .dot,
+.contact-page .koi-badge-accepted .dot,
+.contact-page .koi-badge-success .dot {
+  background: var(--gold);
+}
+
+.contact-page .koi-alert {
+  color: #f5f5f5;
+  background: #25272a;
+  border-color: #55585e;
+}
+
+.contact-page .koi-alert-success {
+  border-color: var(--border-gold);
+}
+
+/* About page palette and typography, scoped to this page alone. */
+.page-main.about-page {
+  color: #f5f5f5;
+  background: linear-gradient(155deg, #090a0b 0%, #17191c 52%, #0d0e10 100%);
+}
+
+.about-page .koi-card-static,
+.about-page .koi-card {
+  color: #f5f5f5;
+  background: linear-gradient(145deg, rgba(42, 44, 48, 0.98), rgba(29, 31, 34, 0.98));
+  border-color: #51545a;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+}
+
+.about-page .koi-card:hover {
+  border-color: var(--border-gold);
+}
+
+.about-page .koi-page-header {
+  border-color: #484b50;
+}
+
+.about-page h1,
+.about-page h2,
+.about-page h3,
+.about-page h4 {
+  color: #f5f5f5;
+}
+
+.about-page .text-muted-koi {
+  color: #c9cbd0 !important;
+}
+
+.about-page .section-label,
+.about-page .text-gold {
+  color: var(--gold) !important;
+}
+
+.about-page .about-slogan {
+  color: #fff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.about-page .about-copy {
+  color: #e0e1e3;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.about-page .koi-badge {
+  color: #f5f5f5;
+  background: #17181b;
+  border-color: #55585e;
+}
+
+.about-page .koi-badge .dot {
+  background: var(--gold) !important;
+}
+
+.about-page .about-slogan,
+.about-page .section-label,
+.about-page .text-gold,
+.about-page .koi-badge-gold {
+  color: #D6B15E !important;
+  font-family: "Bodoni Moda", serif;
+  font-weight: 600;
+}
+
+/* Espresso palette for the Tanks, Batches, and Stock workspaces only. */
+.page-main.inventory-theme-page {
+  color: #f7f2ee;
+  background: #1C1411;
+}
+
+.inventory-theme-page h1,
+.inventory-theme-page h2,
+.inventory-theme-page h3,
+.inventory-theme-page h4,
+.inventory-theme-page .section-label,
+.inventory-theme-page .text-gold,
+.inventory-theme-page .text-cream,
+.inventory-theme-page .text-success-koi,
+.inventory-theme-page .koi-stat-value {
+  color: #C2A184 !important;
+}
+
+.inventory-theme-page .text-muted-koi,
+.inventory-theme-page .koi-stat-note {
+  color: #d4c5b9 !important;
+}
+
+.inventory-theme-page .text-koi {
+  color: #8A634A !important;
+}
+
+.inventory-theme-page .koi-page-header {
+  border-color: #573B2E;
+}
+
+.inventory-theme-page .koi-card-static,
+.inventory-theme-page .koi-card,
+.inventory-theme-page .koi-stat-card,
+.inventory-theme-page .koi-table-wrap {
+  color: #f7f2ee;
+  background: #2B1D18;
+  border-color: #573B2E;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+}
+
+.inventory-theme-page .koi-stat-card {
+  background: #2B1D18;
+}
+
+.inventory-theme-page .koi-stat-label {
+  color: #8A634A;
+}
+
+.inventory-theme-page .koi-subnav a,
+.inventory-theme-page .koi-badge {
+  color: #f7f2ee;
+  background: #3B2921;
+  border-color: #573B2E;
+}
+
+.inventory-theme-page .koi-subnav a:hover,
+.inventory-theme-page .koi-subnav a.active {
+  color: #fffaf5;
+  background: #573B2E;
+  border-color: #8A634A;
+}
+
+.inventory-theme-page .koi-badge .dot {
+  background: #C2A184;
+}
+
+.inventory-theme-page .koi-badge-active .dot,
+.inventory-theme-page .koi-badge-ready .dot,
+.inventory-theme-page .koi-badge-accepted .dot,
+.inventory-theme-page .koi-badge-success .dot,
+.inventory-theme-page .koi-badge-growing .dot,
+.inventory-theme-page .koi-badge-inreview .dot,
+.inventory-theme-page .koi-badge-sent .dot,
+.inventory-theme-page .koi-badge-maintenance .dot,
+.inventory-theme-page .koi-badge-warning .dot,
+.inventory-theme-page .koi-badge-new .dot,
+.inventory-theme-page .koi-badge-quoted .dot {
+  background: #8A634A;
+}
+
+.inventory-theme-page .koi-badge-inactive .dot,
+.inventory-theme-page .koi-badge-closed .dot,
+.inventory-theme-page .koi-badge-draft .dot {
+  background: #C2A184;
+}
+
+.inventory-theme-page .koi-table {
+  color: #f7f2ee;
+}
+
+.inventory-theme-page .koi-table thead th {
+  color: #C2A184;
+  background: #3B2921;
+  border-color: #573B2E;
+}
+
+.inventory-theme-page .koi-table tbody td {
+  border-color: rgba(194, 161, 132, 0.18);
+}
+
+.inventory-theme-page .koi-table tbody tr:hover {
+  background: rgba(87, 59, 46, 0.3);
+}
+
+.inventory-theme-page .form-label,
+.inventory-theme-page label.koi-label {
+  color: #C2A184;
+}
+
+.inventory-theme-page .form-control,
+.inventory-theme-page .form-select {
+  color: #f7f2ee !important;
+  background-color: #1C1411 !important;
+  border-color: #573B2E !important;
+}
+
+.inventory-theme-page .form-control::placeholder {
+  color: #C2A184 !important;
+}
+
+.inventory-theme-page .form-control:focus,
+.inventory-theme-page .form-select:focus {
+  background-color: #1C1411 !important;
+  border-color: #8A634A !important;
+  box-shadow: 0 0 0 3px rgba(138, 99, 74, 0.24) !important;
+}
+
+.inventory-theme-page .form-select option {
+  color: #f7f2ee;
+  background-color: #1C1411;
+}
+
+.inventory-theme-page .form-control[readonly],
+.inventory-theme-page .form-control:disabled,
+.inventory-theme-page .form-select:disabled {
+  color: #d4c5b9 !important;
+  background-color: #3B2921 !important;
+}
+
+.inventory-theme-page .btn-koi-primary,
+.inventory-theme-page .btn-koi-secondary,
+.inventory-theme-page .btn-koi-danger {
+  color: #fffaf5 !important;
+  background: #573B2E;
+}
+
+.inventory-theme-page .btn-koi-primary {
+  border: 0;
+  box-shadow: inset 0 0 0 1px #8A634A;
+}
+
+.inventory-theme-page .btn-koi-secondary,
+.inventory-theme-page .btn-koi-danger {
+  border-color: #8A634A;
+}
+
+.inventory-theme-page .btn-koi-primary:hover,
+.inventory-theme-page .btn-koi-secondary:hover,
+.inventory-theme-page .btn-koi-danger:hover {
+  color: #fffaf5 !important;
+  background: #3B2921;
+  border-color: #C2A184;
+}
+
+.inventory-theme-page .koi-progress {
+  background: #1C1411;
+  border-color: #573B2E;
+}
+
+.inventory-theme-page .koi-progress-bar,
+.inventory-theme-page .koi-progress-bar.over {
+  background: linear-gradient(90deg, #8A634A, #C2A184);
+}
+
+.inventory-theme-page .modal-content {
+  color: #f7f2ee;
+  background: #2B1D18;
+  border-color: #573B2E;
+}
+
+.inventory-theme-page .modal-header,
+.inventory-theme-page .modal-footer {
+  border-color: #573B2E;
+}
+
+.inventory-theme-page .modal-body .rounded-4 {
+  color: #f7f2ee;
+  background: #3B2921 !important;
+  border-color: #573B2E !important;
+}
+
+.inventory-theme-page .koi-empty {
+  color: #d4c5b9;
+}
+
+.page-main.enquiry-quotation-page {
+  background: radial-gradient(ellipse at 50% 0%, #10213B 0%, #080F1D 58%, #050A13 100%);
+}
+
+/* Shared nav/footer green used only for hover and keyboard focus on these workspaces. */
+.contact-page .contact-message-card,
+.contact-page .contact-message-row,
+.inventory-theme-page .koi-card,
+.inventory-theme-page .koi-card-static,
+.inventory-theme-page .koi-stat-card,
+.inventory-theme-page .koi-table tbody tr {
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.contact-page .contact-message-card:hover,
+.contact-page .contact-message-card:focus-within,
+.contact-page .contact-message-row:hover,
+.contact-page .contact-message-row:focus-within,
+.inventory-theme-page .koi-card:hover,
+.inventory-theme-page .koi-card:focus-within,
+.inventory-theme-page .koi-card-static:hover,
+.inventory-theme-page .koi-card-static:focus-within,
+.inventory-theme-page .koi-stat-card:hover,
+.inventory-theme-page .koi-stat-card:focus-within,
+.inventory-theme-page .koi-table tbody tr:hover,
+.inventory-theme-page .koi-table tbody tr:focus-within {
+  background: #051814;
+}
+
+.contact-page .btn-koi-primary,
+.contact-page .btn-koi-secondary,
+.inventory-theme-page .btn-koi-primary,
+.inventory-theme-page .btn-koi-secondary,
+.inventory-theme-page .btn-koi-danger {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease,
+    background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.contact-page .btn-koi-primary:hover,
+.contact-page .btn-koi-primary:focus-visible,
+.contact-page .btn-koi-secondary:hover,
+.contact-page .btn-koi-secondary:focus-visible,
+.inventory-theme-page .btn-koi-primary:hover,
+.inventory-theme-page .btn-koi-primary:focus-visible,
+.inventory-theme-page .btn-koi-secondary:hover,
+.inventory-theme-page .btn-koi-secondary:focus-visible,
+.inventory-theme-page .btn-koi-danger:hover,
+.inventory-theme-page .btn-koi-danger:focus-visible {
+  color: #fffaf5 !important;
+  background: #051814;
+}
+
+.contact-page .btn-koi-primary:hover,
+.contact-page .btn-koi-primary:focus-visible,
+.contact-page .btn-koi-secondary:hover,
+.contact-page .btn-koi-secondary:focus-visible,
+.inventory-theme-page .btn-koi-primary:hover,
+.inventory-theme-page .btn-koi-primary:focus-visible,
+.inventory-theme-page .btn-koi-secondary:hover,
+.inventory-theme-page .btn-koi-secondary:focus-visible,
+.inventory-theme-page .btn-koi-danger:hover,
+.inventory-theme-page .btn-koi-danger:focus-visible,
+.contact-page a:focus-visible,
+.inventory-theme-page a:focus-visible,
+.inventory-theme-page .form-control:focus-visible,
+.inventory-theme-page .form-select:focus-visible {
+  outline: 2px solid #C2A184 !important;
+  outline-offset: 2px;
+}
+
+.inventory-theme-page .form-control,
+.inventory-theme-page .form-select {
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.inventory-theme-page .form-control:hover,
+.inventory-theme-page .form-select:hover,
+.inventory-theme-page .form-control:focus-visible,
+.inventory-theme-page .form-select:focus-visible {
+  color: #f7f2ee !important;
+  background-color: #051814 !important;
+  border-color: #8A634A !important;
+}
+
+/* Keep the Contact page backdrop charcoal while restoring its green components. */
+.contact-page .koi-card-static {
+  background: rgba(28, 47, 40, 0.78);
+  border-color: var(--border);
+}
+
+.contact-page .koi-table-wrap {
+  background: rgba(28, 47, 40, 0.72);
+  border-color: var(--border);
+}
+
+.contact-page .koi-table thead th {
+  background: rgba(5, 24, 20, 0.72);
+  border-color: var(--border);
+}
+
+.contact-page .koi-subnav a,
+.contact-page .koi-badge {
+  background: rgba(5, 24, 20, 0.72);
+  border-color: var(--border);
+}
+
+.contact-page .contact-message-panel {
+  background: rgba(5, 24, 20, 0.72);
+  border-color: var(--border);
+}
+
+.contact-page .contact-message-reply {
+  background: rgba(5, 24, 20, 0.88);
+  border-color: var(--border-gold);
+}
+
+.contact-page .form-control,
+.contact-page .form-select {
+  background-color: rgba(5, 24, 20, 0.78) !important;
+  border-color: var(--border) !important;
+}
+
+.contact-page .form-control:focus,
+.contact-page .form-select:focus {
+  background-color: rgba(5, 24, 20, 0.92) !important;
+}
+
+.contact-page .btn-koi-primary:not(:hover):not(:focus-visible),
+.contact-page .btn-koi-secondary:not(:hover):not(:focus-visible) {
+  color: var(--cream) !important;
+  background: rgba(5, 24, 20, 0.94);
+  border-color: var(--border-gold);
+}
+
+.contact-page .koi-alert {
+  background: rgba(28, 47, 40, 0.92);
+}
+
+/* Charcoal page backdrop with the established green tables and buttons. */
+.page-main.charcoal-management-page {
+  background: #252629;
+}
+
+.page-main.tanks-workspace-background {
+  background: #252629;
+}
+
+.charcoal-management-page .koi-table-wrap {
+  background: rgba(28, 47, 40, 0.72);
+  border-color: var(--border);
+}
+
+.charcoal-management-page .koi-table thead th {
+  background: rgba(5, 24, 20, 0.72);
+  border-color: var(--border);
+}
+
+.charcoal-management-page .koi-table tbody tr:hover {
+  background: rgba(28, 65, 57, 0.35);
+}
+
+.charcoal-management-page .koi-badge,
+.charcoal-management-page .koi-subnav a {
+  background: rgba(5, 24, 20, 0.72);
+  border-color: var(--border);
+}
+
+.charcoal-management-page .koi-subnav a:hover,
+.charcoal-management-page .koi-subnav a.active {
+  color: var(--cream);
+  background: #051814;
+}
+
+.charcoal-management-page .btn-koi-primary,
+.charcoal-management-page .btn-koi-secondary,
+.charcoal-management-page .btn-koi-danger {
+  color: var(--cream) !important;
+  background: rgba(5, 24, 20, 0.94);
+  border-color: var(--border-gold);
+}
+
+.charcoal-management-page .btn-koi-primary:hover,
+.charcoal-management-page .btn-koi-secondary:hover,
+.charcoal-management-page .btn-koi-danger:hover,
+.charcoal-management-page .btn-koi-primary:focus-visible,
+.charcoal-management-page .btn-koi-secondary:focus-visible,
+.charcoal-management-page .btn-koi-danger:focus-visible {
+  color: var(--cream) !important;
+  background: #051814;
+}
+

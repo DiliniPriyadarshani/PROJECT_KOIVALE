@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}About — {{ app_name }}{% endblock %}
+{% block main_class %}about-page{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500;600;700&display=swap">
+{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Our Story</span>
+      <h1>About KOIVALE</h1>
+    </div>
+    <a href="{{ url_for('public.explore') }}" class="btn-koi-primary">Explore Fish &#8599;</a>
+  </div>
+
+  <!-- Brand Story & Promise -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-7">
+      <div class="koi-card-static h-100 d-flex flex-column justify-content-center">
+        <p class="about-slogan mb-4">
+          Bringing the beauty of ornamental fish and smarter farm management together.
+        </p>
+        <p class="about-copy mb-3">
+          Every beautiful ornamental fish begins its journey with care, attention and dedication. Behind every thriving fish farm, there is a passion for creating healthy environments, maintaining quality and bringing beautiful fish varieties closer to people who appreciate them.
+        </p>
+        <p class="about-copy mb-3">
+          KOIVALE was created to bring these everyday farm activities and customer connections together in a simpler and more organized way.
+        </p>
+        <p class="about-copy mb-0">
+          From managing fish tanks, batches and available stock to keeping track of farm activities and discovering ornamental fish varieties, KOIVALE brings essential information together in one convenient place. It also gives customers a clear way to explore varieties, send an enquiry and stay connected with the farm.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="koi-card-static h-100" style="border-color: var(--border-gold);">
+        <span class="section-label">What Matters to Us</span>
+        <ul class="list-unstyled d-grid gap-4 mt-2 mb-0">
+          <li>
+            <div class="koi-badge koi-badge-gold mb-2"><span class="dot" style="background: var(--gold);"></span> Curated Varieties</div>
+            <div class="small text-muted-koi">Thoughtfully raised ornamental fish presented clearly so retail shops and collectors can find the varieties they love.</div>
+          </li>
+          <li>
+            <div class="koi-badge koi-badge-gold mb-2"><span class="dot" style="background: var(--gold);"></span> Thoughtful Farm Care</div>
+            <div class="small text-muted-koi">Careful attention to the farm and its daily work supports healthy environments and consistent quality.</div>
+          </li>
+          <li>
+            <div class="koi-badge koi-badge-gold mb-2"><span class="dot" style="background: var(--cream);"></span> Clear Communication</div>
+            <div class="small text-muted-koi">From your first enquiry to your final quotation, every conversation stays transparent, prompt, and easy to follow.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Who KOIVALE Serves -->
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="koi-card koi-card-hover h-100">
+        <span class="section-label">01 &middot; For Fish Farms</span>
+        <h2 class="h4 mb-2">A little more order, every day</h2>
+        <p class="text-muted-koi small mb-0">
+          Fish tanks, batches, available stock and farm activities come together in one convenient place, helping the team keep daily details clear.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="koi-card koi-card-hover h-100">
+        <span class="section-label">02 &middot; For Buyers &amp; Shops</span>
+        <h2 class="h4 mb-2">Discover ornamental varieties</h2>
+        <p class="text-muted-koi small mb-0">
+          Explore the varieties on offer, learn more about each fish and contact the farm when something catches your eye.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="koi-card koi-card-hover h-100">
+        <span class="section-label">03 &middot; Connected Experience</span>
+        <h2 class="h4 mb-2">A clearer conversation</h2>
+        <p class="text-muted-koi small mb-0">
+          Customers can send an enquiry and follow the conversation with the farm, keeping questions and quotations easy to find.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Closing CTA -->
+  <div class="koi-card-static text-center p-4 p-lg-5" style="border-color: var(--border-gold);">
+    <span class="section-label">Start Exploring</span>
+    <h2 class="h3 mb-3">Ready to find your next ornamental fish variety?</h2>
+    <p class="text-muted-koi mx-auto mb-4" style="max-width: 540px;">
+      Browse our current catalogue or send a friendly message to our team — we are always happy to help.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{{ url_for('public.explore') }}" class="btn-koi-primary">Explore Fish &#8599;</a>
+      <a href="{{ url_for('public.contact') }}" class="btn-koi-secondary">Contact Us</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

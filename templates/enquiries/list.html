@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ 'My Enquiries' if current_user.role == 'Customer' else 'Enquiries' }} — {{ app_name }}{% endblock %}
+{% block main_class %}enquiry-quotation-page{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Wholesale Pipeline</span>
+      <h1>{{ 'My Enquiries' if current_user.role == 'Customer' else 'Wholesale Enquiries' }}</h1>
+    </div>
+    {% if current_user.role == 'Customer' %}
+    <a href="{{ url_for('enquiries.create_enquiry') }}" class="btn-koi-primary">New Enquiry &#8599;</a>
+    {% endif %}
+  </div>
+
+  <div class="koi-subnav">
+    <a href="{{ url_for('enquiries.list_enquiries') }}" class="{% if not status_filter %}active{% endif %}">All</a>
+    {% for s in statuses %}
+    <a href="{{ url_for('enquiries.list_enquiries', status=s) }}" class="{% if status_filter == s %}active{% endif %}">{{ s }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="koi-table-wrap">
+    <div class="table-scroll">
+      <table class="koi-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            {% if current_user.role != 'Customer' %}<th>Customer</th>{% endif %}
+            <th>Items</th>
+            <th>Total Qty</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in enquiries %}
+          <tr>
+            <td><a href="{{ url_for('enquiries.detail_enquiry', enquiry_id=e.id) }}" class="fw-semibold text-cream">{{ e.enquiry_code }}</a></td>
+            {% if current_user.role != 'Customer' %}
+            <td>
+              <div class="fw-medium">{{ e.customer_name }}</div>
+              <div class="small text-muted-koi">{{ e.company_name or e.country or '' }}</div>
+            </td>
+            {% endif %}
+            <td>{{ e.item_count | num }}</td>
+            <td>{{ e.total_qty | num }} fish</td>
+            <td class="small text-muted-koi text-nowrap">{{ e.created_at }}</td>
+            <td><span class="koi-badge koi-badge-{{ e.status|lower|replace(' ', '') }}"><span class="dot"></span>{{ e.status }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('enquiries.detail_enquiry', enquiry_id=e.id) }}" class="btn-koi-secondary btn-sm-koi">Open</a>
+              {% if current_user.role == 'Admin' and e.status in ('New', 'In review') %}
+              <a href="{{ url_for('quotations.create_from_enquiry', enquiry_id=e.id) }}" class="btn-koi-primary btn-sm-koi ms-1">Quote &#8599;</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="koi-empty">No enquiries found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

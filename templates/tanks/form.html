@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Tank' if tank else 'Add Tank' }} — {{ app_name }}{% endblock %}
+{% block main_class %}inventory-theme-page charcoal-management-page{% endblock %}
+{% block content %}
+<div class="koi-container" style="max-width: 780px;">
+  <div class="mb-3">
+    <a href="{{ url_for('tanks.list_tanks') }}" class="btn-koi-secondary btn-sm-koi">&larr; Back to Tanks</a>
+  </div>
+  <div class="koi-card-static">
+    <span class="section-label">Farm Infrastructure</span>
+    <h1 class="h2 mb-4">{{ 'Edit Tank ' ~ tank.code if tank else 'Add New Tank' }}</h1>
+
+    <form method="post" action="{{ url_for('tanks.edit_tank', tank_id=tank.id) if tank else url_for('tanks.create_tank') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label" for="tankCode">Tank code *</label>
+          <input type="text" class="form-control" id="tankCode" name="code" value="{{ form.code }}" placeholder="TNK-07" required>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="tankName">Tank name *</label>
+          <input type="text" class="form-control" id="tankName" name="name" value="{{ form.name }}" placeholder="e.g. Outdoor Pond C" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="tankCapacity">Capacity (fish) *</label>
+          <input type="number" class="form-control" id="tankCapacity" name="capacity" value="{{ form.capacity }}" min="1" step="1" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="tankLocation">Location *</label>
+          <input type="text" class="form-control" id="tankLocation" name="location" value="{{ form.location }}" placeholder="e.g. East Shed Bay 2" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="tankStatus">Status *</label>
+          <select class="form-select" id="tankStatus" name="status" required>
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if form.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="tankNotes">Notes</label>
+          <textarea class="form-control" id="tankNotes" name="notes" rows="3" placeholder="Filtration, aeration, or pond notes...">{{ form.notes }}</textarea>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-koi-primary">{{ 'Save Changes' if tank else 'Create Tank' }} &#8599;</button>
+          <a href="{{ url_for('tanks.list_tanks') }}" class="btn-koi-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

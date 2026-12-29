@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Batch' if batch else 'Create Batch' }} — {{ app_name }}{% endblock %}
+{% block main_class %}inventory-theme-page charcoal-management-page{% endblock %}
+{% block content %}
+<div class="koi-container" style="max-width: 820px;">
+  <div class="mb-3">
+    <a href="{{ url_for('batches.list_batches') }}" class="btn-koi-secondary btn-sm-koi">&larr; Back to Batches</a>
+  </div>
+  <div class="koi-card-static">
+    <span class="section-label">Production Tracking</span>
+    <h1 class="h2 mb-4">{{ 'Edit Batch ' ~ batch.batch_code if batch else 'Create New Batch' }}</h1>
+
+    <form method="post" action="{{ url_for('batches.edit_batch', batch_id=batch.id) if batch else url_for('batches.create_batch') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="batchCode">Batch code *</label>
+          <input type="text" class="form-control" id="batchCode" name="batch_code" value="{{ form.batch_code }}" {% if batch %}readonly{% else %}required{% endif %}>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="batchSpecies">Species *</label>
+          {% if batch %}
+            <select class="form-select" id="batchSpecies" disabled>
+              {% for s in species_list %}
+              <option value="{{ s.id }}" {% if form.species_id == (s.id|string) %}selected{% endif %}>{{ s.name }} ({{ s.category }})</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <select class="form-select" id="batchSpecies" name="species_id" required>
+              <option value="">Select species...</option>
+              {% for s in species_list %}
+              <option value="{{ s.id }}" {% if form.species_id == (s.id|string) %}selected{% endif %}>{{ s.name }} ({{ s.category }})</option>
+              {% endfor %}
+            </select>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="batchTank">Assigned Tank *</label>
+          <select class="form-select" id="batchTank" name="tank_id" required>
+            <option value="">Select tank...</option>
+            {% for t in tanks %}
+            <option value="{{ t.id }}" {% if form.tank_id == (t.id|string) %}selected{% endif %}>{{ t.code }} — {{ t.name }} (cap. {{ t.capacity }}) [{{ t.status }}]</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="batchStart">Start date *</label>
+          <input type="date" class="form-control" id="batchStart" name="start_date" value="{{ form.start_date }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="batchQty">Initial quantity (whole fish) *</label>
+          <input type="number" class="form-control" id="batchQty" name="initial_quantity" value="{{ form.initial_quantity }}" min="1" step="1" {% if batch %}readonly{% else %}required{% endif %}>
+          {% if batch %}
+          <div class="form-text">To change current stock ({{ batch.current_quantity | num }}), use Mortality or Admin Stock Adjustments.</div>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="batchStatus">Status *</label>
+          <select class="form-select" id="batchStatus" name="status" required>
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if form.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="batchNotes">Notes</label>
+          <textarea class="form-control" id="batchNotes" name="notes" rows="3">{{ form.notes }}</textarea>
+        </div>
+        <div class="col-12 d-flex gap-2 mt-2">
+          <button type="submit" class="btn-koi-primary">{{ 'Update Batch' if batch else 'Create Batch' }} &#8599;</button>
+          <a href="{{ url_for('batches.list_batches') }}" class="btn-koi-secondary">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

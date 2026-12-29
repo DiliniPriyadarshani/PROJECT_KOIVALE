@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Password — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Account Settings</span>
+      <h1>Profile &amp; Security</h1>
+    </div>
+    <span class="koi-badge koi-badge-gold"><span class="dot"></span> Role: {{ user.role }}</span>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="koi-card-static">
+        <h2 class="h4 mb-3">Personal details</h2>
+        <form method="post" action="{{ url_for('auth.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="update_profile">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="pfName">Full name *</label>
+              <input type="text" class="form-control" id="pfName" name="full_name" value="{{ user.full_name }}" required minlength="2">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="pfEmail">Email address</label>
+              <input type="email" class="form-control" id="pfEmail" value="{{ user.email }}" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="pfPhone">Phone</label>
+              <input type="text" class="form-control" id="pfPhone" name="phone" value="{{ user.phone or '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="pfCountry">Country</label>
+              <input type="text" class="form-control" id="pfCountry" name="country" value="{{ user.country or 'Sri Lanka' }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="pfCompany">Shop / Company name</label>
+              <input type="text" class="form-control" id="pfCompany" name="company_name" value="{{ user.company_name or '' }}">
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn-koi-primary">Save Profile &#8599;</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="koi-card-static">
+        <h2 class="h4 mb-3">Change password</h2>
+        <form method="post" action="{{ url_for('auth.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="change_password">
+          <div class="mb-3">
+            <label class="form-label" for="pwCurrent">Current password *</label>
+            <input type="password" class="form-control" id="pwCurrent" name="current_password" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="pwNew">New password *</label>
+            <input type="password" class="form-control" id="pwNew" name="new_password" required minlength="8">
+            <div class="form-text">Minimum 8 characters.</div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="pwConfirm">Confirm new password *</label>
+            <input type="password" class="form-control" id="pwConfirm" name="confirm_password" required minlength="8">
+          </div>
+          <button type="submit" class="btn-koi-secondary w-100">Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

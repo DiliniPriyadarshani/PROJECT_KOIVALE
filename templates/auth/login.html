@@ -1,0 +1,32 @@
+﻿{% extends "base.html" %}
+{% block title %}Sign in — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="koi-container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="koi-card-static" style="border-color: var(--border-gold);">
+        <span class="section-label">Portal Access</span>
+        <h1 class="h2 mb-2">Sign in to KOIVALE</h1>
+        <p class="text-muted-koi small mb-4">Sign in to your KOIVALE workspace.</p>
+
+        <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="loginEmail">Email address</label>
+            <input type="email" class="form-control" id="loginEmail" name="email" value="{{ email }}" placeholder="you@example.com" required autofocus>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" class="form-control" id="loginPassword" name="password" placeholder="Enter your password" required>
+          </div>
+          <button type="submit" class="btn-koi-primary w-100 mb-3">Sign in &#8599;</button>
+        </form>
+
+        <div class="text-center small text-muted-koi">
+          New customer? <a href="{{ url_for('auth.register') }}" class="text-cream fw-semibold">Create a Customer account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

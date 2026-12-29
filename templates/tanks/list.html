@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Tanks — {{ app_name }}{% endblock %}
+{% block main_class %}inventory-theme-page charcoal-management-page{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Farm Infrastructure</span>
+      <h1>Tanks</h1>
+    </div>
+    {% if current_user.role == 'Admin' %}
+    <a href="{{ url_for('tanks.create_tank') }}" class="btn-koi-primary">Add Tank &#8599;</a>
+    {% endif %}
+  </div>
+
+  <div class="koi-subnav">
+    <a href="{{ url_for('tanks.list_tanks') }}" class="{% if not status_filter %}active{% endif %}">All Tanks</a>
+    {% for s in statuses %}
+    <a href="{{ url_for('tanks.list_tanks', status=s) }}" class="{% if status_filter == s %}active{% endif %}">{{ s }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="koi-table-wrap">
+    <div class="table-scroll">
+      <table class="koi-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Occupancy</th>
+            <th>Batches</th>
+            <th>Status</th>
+            {% if current_user.role == 'Admin' %}<th class="text-end">Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tanks %}
+          {% set pct = ((t.current_fish / t.capacity) * 100) if t.capacity > 0 else 0 %}
+          <tr>
+            <td class="fw-semibold text-cream">{{ t.code }}</td>
+            <td>
+              <div class="fw-medium">{{ t.name }}</div>
+              {% if t.notes %}<div class="small text-muted-koi">{{ t.notes[:60] }}{% if t.notes|length > 60 %}...{% endif %}</div>{% endif %}
+            </td>
+            <td class="text-muted-koi">{{ t.location }}</td>
+            <td style="min-width: 170px;">
+              <div class="d-flex justify-content-between small mb-1">
+                <span>{{ t.current_fish | num }} / {{ t.capacity | num }}</span>
+                <span class="{% if pct > 100 %}text-koi{% else %}text-muted-koi{% endif %}">{{ pct | round(0) | int }}%</span>
+              </div>
+              <div class="koi-progress">
+                <div class="koi-progress-bar {% if pct > 100 %}over{% endif %}" style="width: {{ [pct, 100] | min }}%;"></div>
+              </div>
+            </td>
+            <td>{{ t.active_batches | num }}</td>
+            <td>
+              <span class="koi-badge koi-badge-{{ t.status|lower }}"><span class="dot"></span>{{ t.status }}</span>
+            </td>
+            {% if current_user.role == 'Admin' %}
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('tanks.edit_tank', tank_id=t.id) }}" class="btn-koi-secondary btn-sm-koi">Edit</a>
+              {% if t.status != 'Inactive' %}
+              <form method="post" action="{{ url_for('tanks.deactivate_tank', tank_id=t.id) }}" class="d-inline ms-1"
+                    data-confirm="Deactivate tank {{ t.code }}? It cannot hold active fish when deactivated.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-koi-danger btn-sm-koi">Deactivate</button>
+              </form>
+              {% endif %}
+            </td>
+            {% endif %}
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="koi-empty">No tanks found for this filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

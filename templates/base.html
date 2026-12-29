@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }} — Ornamental Fish Farm{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/koivale.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="pond-backdrop" aria-hidden="true"></div>
+  <div class="pond-overlay" aria-hidden="true"></div>
+
+  <!-- Shared Dark Floating Navbar -->
+  <header class="koi-navbar-wrap" id="koiNavbarWrap">
+    <nav class="navbar navbar-expand-lg koi-navbar">
+      <div class="koi-container d-flex flex-wrap align-items-center justify-content-between">
+        <a class="koi-brand" href="{{ url_for('public.home') }}">
+          <span class="koi-logo-box" aria-hidden="true">K</span>
+          <span class="koi-brand-text">
+            <span class="koi-brand-name">{{ app_name }}</span>
+            <span class="koi-brand-sub">{{ app_subtitle }}</span>
+          </span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#koiNavContent"
+                aria-controls="koiNavContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="koiNavContent">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'public.home' %}active{% endif %}"
+                 href="{{ url_for('public.home') }}">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint in ('public.explore', 'public.species_detail') %}active{% endif %}"
+                 href="{{ url_for('public.explore') }}">Explore Fish</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'public.about' %}active{% endif %}"
+                 href="{{ url_for('public.about') }}">About</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'public.contact' %}active{% endif %}"
+                 href="{{ url_for('public.contact') }}">Contact</a>
+            </li>
+
+            {% if current_user %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle {% if request.blueprint in ('dashboard', 'tanks', 'species', 'batches', 'stock', 'mortality', 'enquiries', 'quotations') %}active{% endif %}"
+                 href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Workspace
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+                <li><hr class="dropdown-divider"></li>
+                {% if current_user.role in ('Admin', 'Owner', 'Employee') %}
+                <li><a class="dropdown-item" href="{{ url_for('tanks.list_tanks') }}">Tanks</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('batches.list_batches') }}">Batches</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('stock.list_stock') }}">Stock</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('mortality.list_mortality') }}">Mortality</a></li>
+                {% endif %}
+                {% if current_user.role == 'Admin' %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('species.list_species') }}">Fish Catalogue</a></li>
+                {% endif %}
+                {% if current_user.role in ('Customer', 'Admin', 'Owner') %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('enquiries.list_enquiries') }}">
+                  {% if current_user.role == 'Customer' %}My Enquiries{% else %}Enquiries{% endif %}
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('quotations.list_quotations') }}">
+                  {% if current_user.role == 'Customer' %}My Quotations{% else %}Quotations{% endif %}
+                </a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}">Profile &amp; Password</a></li>
+              </ul>
+            </li>
+            {% endif %}
+          </ul>
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if current_user %}
+              <a href="{{ url_for('auth.profile') }}" class="koi-nav-user">
+                <span>{{ current_user.full_name }}</span>
+                <span class="role-tag">{{ current_user.role }}</span>
+              </a>
+              <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-koi-pill">Sign out</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('auth.login') }}" class="btn-koi-pill">Sign in</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-main {% block main_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="koi-container mt-2 no-print" style="{% block flash_style %}{% endblock %}">
+        {% for category, message in messages %}
+        <div class="koi-alert koi-alert-{{ category }} alert-dismissible fade show" role="alert">
+          <span>{{ message }}</span>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="koi-footer no-print">
+    <div class="koi-container">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-5">
+          <div class="koi-brand mb-3">
+            <span class="koi-logo-box" aria-hidden="true">K</span>
+            <span class="koi-brand-text">
+              <span class="koi-brand-name">{{ app_name }}</span>
+              <span class="koi-brand-sub">{{ app_subtitle }}</span>
+            </span>
+          </div>
+          <p class="text-muted-koi fst-italic mb-0" style="max-width: 390px; font-size: 0.92rem;">
+            KOIVALE &mdash; Bringing ornamental fish farms and fish lovers together through a simpler, smarter experience.
+          </p>
+        </div>
+        <div class="col-6 col-lg-2">
+          <div class="section-label">Explore</div>
+          <ul class="list-unstyled d-grid gap-2 mb-0">
+            <li><a href="{{ url_for('public.home') }}">Home</a></li>
+            <li><a href="{{ url_for('public.explore') }}">Explore Fish</a></li>
+            <li><a href="{{ url_for('public.about') }}">About</a></li>
+            <li><a href="{{ url_for('public.contact') }}">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-6 col-lg-2">
+          <div class="section-label">Account</div>
+          <ul class="list-unstyled d-grid gap-2 mb-0">
+            {% if current_user %}
+            <li><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('auth.profile') }}">Profile</a></li>
+            {% else %}
+            <li><a href="{{ url_for('auth.login') }}">Sign in</a></li>
+            <li><a href="{{ url_for('auth.register') }}">Create Account</a></li>
+            {% endif %}
+          </ul>
+        </div>
+        <div class="col-lg-3">
+          <div class="section-label">Get in Touch</div>
+          <p class="text-muted-koi mb-2" style="font-size: 0.88rem;">
+            Have a question about our fish varieties or wholesale enquiries?
+          </p>
+          <a href="{{ url_for('public.contact') }}" class="text-cream small fw-semibold">Contact our team &#8599;</a>
+          <div class="text-muted-koi small mt-2">info@koivale.lk</div>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-4 mt-4" style="border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--text-muted);">
+        <span>&copy; 2026 KOIVALE Ornamental Fish Farm. All rights reserved.</span>
+        <span>Elegantly crafted for ornamental fish lovers</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='js/koivale.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

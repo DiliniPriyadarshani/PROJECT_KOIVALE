@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Fish Catalogue Management — {{ app_name }}{% endblock %}
+{% block main_class %}charcoal-management-page{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Admin Catalogue</span>
+      <h1>Fish Species</h1>
+    </div>
+    <a href="{{ url_for('species.create_species') }}" class="btn-koi-primary">Add Species &#8599;</a>
+  </div>
+
+  <div class="koi-table-wrap">
+    <div class="table-scroll">
+      <table class="koi-table">
+        <thead>
+          <tr>
+            <th>Species</th>
+            <th>Category</th>
+            <th>Ref. Price</th>
+            <th>Min. Qty</th>
+            <th>Live Stock</th>
+            <th>Featured</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in species_list %}
+          <tr>
+            <td>
+              <div class="fw-semibold text-cream">{{ s.name }}</div>
+              {% if s.scientific_name %}<div class="small fst-italic text-muted-koi">{{ s.scientific_name }}</div>{% endif %}
+            </td>
+            <td>{{ s.category }}</td>
+            <td>{{ s.reference_price | money }}</td>
+            <td>{{ s.min_order_qty | num }}</td>
+            <td class="text-success-koi fw-semibold">{{ s.available_stock | num }}</td>
+            <td>{% if s.is_featured %}<span class="koi-badge koi-badge-gold">&#9733; Featured</span>{% else %}<span class="text-muted-koi small">—</span>{% endif %}</td>
+            <td>
+              <span class="koi-badge {% if s.is_active %}koi-badge-active{% else %}koi-badge-inactive{% endif %}">
+                <span class="dot"></span>{{ 'Active' if s.is_active else 'Hidden' }}
+              </span>
+            </td>
+            <td class="text-end">
+              <a href="{{ url_for('species.edit_species', species_id=s.id) }}" class="btn-koi-secondary btn-sm-koi">Edit</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="koi-empty">No species registered yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

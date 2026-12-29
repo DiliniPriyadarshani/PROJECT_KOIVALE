@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ 'My Quotations' if current_user.role == 'Customer' else 'Quotations' }} — {{ app_name }}{% endblock %}
+{% block main_class %}enquiry-quotation-page{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Wholesale Pricing ({{ currency_code }})</span>
+      <h1>{{ 'My Quotations' if current_user.role == 'Customer' else 'Quotations' }}</h1>
+    </div>
+  </div>
+
+  <div class="koi-subnav">
+    <a href="{{ url_for('quotations.list_quotations') }}" class="{% if not status_filter %}active{% endif %}">All</a>
+    {% for s in statuses %}
+      {% if not (current_user.role == 'Customer' and s == 'Draft') %}
+      <a href="{{ url_for('quotations.list_quotations', status=s) }}" class="{% if status_filter == s %}active{% endif %}">{{ s }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="koi-table-wrap">
+    <div class="table-scroll">
+      <table class="koi-table">
+        <thead>
+          <tr>
+            <th>Quotation</th>
+            <th>Enquiry</th>
+            {% if current_user.role != 'Customer' %}<th>Customer</th>{% endif %}
+            <th>Items</th>
+            <th>Grand Total</th>
+            <th>Valid Until</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in quotations %}
+          <tr>
+            <td><a href="{{ url_for('quotations.detail_quotation', quotation_id=q.id) }}" class="fw-semibold text-cream">{{ q.quotation_code }}</a></td>
+            <td class="text-gold">{{ q.enquiry_code }}</td>
+            {% if current_user.role != 'Customer' %}
+            <td>{{ q.customer_name }} {% if q.company_name %}<span class="small text-muted-koi d-block">{{ q.company_name }}</span>{% endif %}</td>
+            {% endif %}
+            <td>{{ q.item_count | num }}</td>
+            <td class="fw-semibold text-cream">{{ q.grand_total | money }}</td>
+            <td class="small text-muted-koi">{{ q.valid_until }}</td>
+            <td><span class="koi-badge koi-badge-{{ q.status|lower }}"><span class="dot"></span>{{ q.status }}</span></td>
+            <td class="text-end"><a href="{{ url_for('quotations.detail_quotation', quotation_id=q.id) }}" class="btn-koi-secondary btn-sm-koi">View</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="koi-empty">No quotations found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

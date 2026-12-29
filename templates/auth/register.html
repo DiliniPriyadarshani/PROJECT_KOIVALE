@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Buyer Registration — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="koi-container py-3">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+      <div class="koi-card-static" style="border-color: var(--border-gold);">
+        <span class="section-label">Wholesale Buyers</span>
+        <h1 class="h2 mb-2">Create a customer account</h1>
+        <p class="text-muted-koi small mb-4">Submit multi-item enquiries and track your personal quotations online.</p>
+
+        <form method="post" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="regName">Full name *</label>
+              <input type="text" class="form-control" id="regName" name="full_name" value="{{ form.full_name }}" required minlength="2">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="regEmail">Email address *</label>
+              <input type="email" class="form-control" id="regEmail" name="email" value="{{ form.email }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="regPhone">Phone number</label>
+              <input type="text" class="form-control" id="regPhone" name="phone" value="{{ form.phone }}" placeholder="+94 ...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="regCountry">Country</label>
+              <input type="text" class="form-control" id="regCountry" name="country" value="{{ form.country }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="regCompany">Shop / Company name</label>
+              <input type="text" class="form-control" id="regCompany" name="company_name" value="{{ form.company_name }}" placeholder="Optional retail shop or business name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="regPassword">Password *</label>
+              <input type="password" class="form-control" id="regPassword" name="password" required minlength="8">
+              <div class="form-text">Minimum 8 characters.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="regConfirm">Confirm password *</label>
+              <input type="password" class="form-control" id="regConfirm" name="confirm_password" required minlength="8">
+            </div>
+            <div class="col-12 mt-2">
+              <button type="submit" class="btn-koi-primary w-100">Create Account &#8599;</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="text-center small text-muted-koi mt-4">
+          Already registered? <a href="{{ url_for('auth.login') }}" class="text-cream fw-semibold">Sign in here</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

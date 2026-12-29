@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ quotation.quotation_code }} — {{ app_name }}{% endblock %}
+{% block main_class %}enquiry-quotation-page{% endblock %}
+{% block content %}
+<div class="koi-container" style="max-width: 960px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+    <a href="{{ url_for('quotations.list_quotations') }}" class="btn-koi-secondary btn-sm-koi">&larr; Back to Quotations</a>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" onclick="window.print()" class="btn-koi-secondary btn-sm-koi">Print</button>
+      {% if current_user.role == 'Admin' and quotation.status == 'Draft' %}
+      <a href="{{ url_for('quotations.edit_quotation', quotation_id=quotation.id) }}" class="btn-koi-secondary btn-sm-koi">Edit Draft</a>
+      <form method="post" action="{{ url_for('quotations.update_status', quotation_id=quotation.id) }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="Sent">
+        <button type="submit" class="btn-koi-primary btn-sm-koi">Send to Customer &#8599;</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="quotation-sheet">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-4 pb-4 mb-4" style="border-bottom: 1px solid var(--border);">
+      <div>
+        <div class="koi-brand mb-2">
+          <span class="koi-logo-box" aria-hidden="true">K</span>
+          <span class="koi-brand-text">
+            <span class="koi-brand-name">{{ app_name }}</span>
+            <span class="koi-brand-sub">{{ app_subtitle }}</span>
+          </span>
+        </div>
+        <div class="small text-muted-koi">Linked Enquiry: <strong class="text-gold">{{ quotation.enquiry_code }}</strong></div>
+      </div>
+      <div class="text-md-end">
+        <span class="koi-badge koi-badge-{{ quotation.status|lower }} mb-2"><span class="dot"></span>{{ quotation.status }}</span>
+        <h1 class="h2 mb-1">{{ quotation.quotation_code }}</h1>
+        <div class="small text-muted-koi">Valid until: <strong class="text-cream">{{ quotation.valid_until }}</strong></div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4 small">
+      <div class="col-md-6">
+        <div class="section-label mb-1">Prepared For</div>
+        <div class="fw-semibold text-cream fs-6">{{ quotation.customer_name }}</div>
+        {% if quotation.company_name %}<div class="text-muted-koi">{{ quotation.company_name }}</div>{% endif %}
+        <div class="text-muted-koi">{{ quotation.customer_email }}</div>
+        {% if quotation.customer_phone %}<div class="text-muted-koi">{{ quotation.customer_phone }}</div>{% endif %}
+      </div>
+      <div class="col-md-6 text-md-end">
+        <div class="section-label mb-1">Quotation Details</div>
+        <div class="text-muted-koi">Currency: <strong class="text-cream">{{ currency_code }}</strong> (single currency)</div>
+        <div class="text-muted-koi">Issued by: <strong class="text-cream">{{ quotation.created_by_name }}</strong></div>
+        <div class="text-muted-koi">Created: {{ quotation.created_at }}</div>
+      </div>
+    </div>
+
+    <div class="koi-table-wrap mb-4">
+      <div class="table-scroll">
+        <table class="koi-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Fish Species</th>
+              <th>Category</th>
+              <th class="text-end">Quantity</th>
+              <th class="text-end">Unit Price</th>
+              <th class="text-end">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td class="text-muted-koi">{{ loop.index }}</td>
+              <td class="fw-semibold text-cream">{{ item.species_name }}</td>
+              <td>{{ item.category }}</td>
+              <td class="text-end">{{ item.quantity | num }}</td>
+              <td class="text-end">{{ item.unit_price | money }}</td>
+              <td class="text-end fw-semibold text-cream">{{ item.line_total | money }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end mb-4">
+      <div class="p-3 px-4 rounded-4 text-end" style="background: rgba(5, 24, 20, 0.78); border: 1px solid var(--border-gold); min-width: 280px;">
+        <div class="small text-gold text-uppercase" style="letter-spacing: 0.14em;">Grand Total ({{ currency_code }})</div>
+        <div class="font-serif fs-2 text-cream">{{ quotation.grand_total | money }}</div>
+      </div>
+    </div>
+
+    {% if quotation.notes %}
+    <div class="p-3 rounded-4 small text-muted-koi mb-4" style="background: rgba(5, 24, 20, 0.45); border: 1px solid var(--border);">
+      <strong class="text-cream d-block mb-1">Terms &amp; Notes</strong>
+      {{ quotation.notes }}
+    </div>
+    {% endif %}
+
+    {% if current_user.role == 'Customer' and quotation.status == 'Sent' %}
+    <div class="d-flex flex-wrap gap-2 justify-content-end pt-3 no-print" style="border-top: 1px solid var(--border);">
+      <form method="post" action="{{ url_for('quotations.update_status', quotation_id=quotation.id) }}"
+            data-confirm="Reject quotation {{ quotation.quotation_code }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="Rejected">
+        <button type="submit" class="btn-koi-danger">Reject Quotation</button>
+      </form>
+      <form method="post" action="{{ url_for('quotations.update_status', quotation_id=quotation.id) }}"
+            data-confirm="Accept quotation {{ quotation.quotation_code }} for {{ quotation.grand_total | money }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="Accepted">
+        <button type="submit" class="btn-koi-primary">Accept Quotation &#8599;</button>
+      </form>
+    </div>
+    {% elif current_user.role == 'Admin' and quotation.status == 'Sent' %}
+    <div class="d-flex flex-wrap gap-2 justify-content-end pt-3 no-print" style="border-top: 1px solid var(--border);">
+      <form method="post" action="{{ url_for('quotations.update_status', quotation_id=quotation.id) }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="Accepted">
+        <button type="submit" class="btn-koi-secondary btn-sm-koi">Mark Accepted</button>
+      </form>
+      <form method="post" action="{{ url_for('quotations.update_status', quotation_id=quotation.id) }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="Rejected">
+        <button type="submit" class="btn-koi-danger btn-sm-koi">Mark Rejected</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

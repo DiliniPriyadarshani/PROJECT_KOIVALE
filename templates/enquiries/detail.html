@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ enquiry.enquiry_code }} — {{ app_name }}{% endblock %}
+{% block main_class %}enquiry-quotation-page{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <a href="{{ url_for('enquiries.list_enquiries') }}" class="small text-gold d-inline-block mb-2">&larr; Back to Enquiries</a>
+      <h1>{{ enquiry.enquiry_code }}</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="koi-badge koi-badge-{{ enquiry.status|lower|replace(' ', '') }}"><span class="dot"></span>{{ enquiry.status }}</span>
+      {% if current_user.role == 'Admin' %}
+      <a href="{{ url_for('quotations.create_from_enquiry', enquiry_id=enquiry.id) }}" class="btn-koi-primary btn-sm-koi">Create Quotation &#8599;</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="koi-table-wrap mb-4">
+        <div class="p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Requested Fish Items</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead>
+              <tr>
+                <th>Species</th>
+                <th>Category</th>
+                <th>Requested Qty</th>
+                {% if current_user.role != 'Customer' %}<th>Live Stock</th>{% endif %}
+                <th>Ref. Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+              <tr>
+                <td class="fw-semibold text-cream">{{ item.species_name }}</td>
+                <td>{{ item.category }}</td>
+                <td class="fw-semibold">{{ item.quantity | num }}</td>
+                {% if current_user.role != 'Customer' %}
+                <td class="{% if item.available_qty >= item.quantity %}text-success-koi{% else %}text-koi{% endif %}">{{ item.available_qty | num }}</td>
+                {% endif %}
+                <td class="text-muted-koi">{{ item.reference_price | money }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="koi-card-static mb-4">
+        <div class="section-label mb-1">Buyer Message</div>
+        <p class="text-muted-koi mb-0">{{ enquiry.message or "No additional message provided." }}</p>
+      </div>
+
+      <div class="koi-table-wrap">
+        <div class="p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Linked Quotations</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead><tr><th>Code</th><th>Grand Total</th><th>Valid Until</th><th>Status</th><th class="text-end">View</th></tr></thead>
+            <tbody>
+              {% for q in quotations %}
+              <tr>
+                <td class="fw-semibold text-cream">{{ q.quotation_code }}</td>
+                <td>{{ q.grand_total | money }}</td>
+                <td class="small text-muted-koi">{{ q.valid_until }}</td>
+                <td><span class="koi-badge koi-badge-{{ q.status|lower }}"><span class="dot"></span>{{ q.status }}</span></td>
+                <td class="text-end"><a href="{{ url_for('quotations.detail_quotation', quotation_id=q.id) }}" class="btn-koi-secondary btn-sm-koi">Open</a></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted-koi py-4">No quotations issued for this enquiry yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="koi-card-static mb-4">
+        <span class="section-label">Buyer Information</span>
+        <ul class="list-unstyled d-grid gap-2 mb-0 small">
+          <li><strong class="text-cream d-block">Name</strong><span class="text-muted-koi">{{ enquiry.customer_name }}</span></li>
+          {% if enquiry.company_name %}<li><strong class="text-cream d-block">Company</strong><span class="text-muted-koi">{{ enquiry.company_name }}</span></li>{% endif %}
+          <li><strong class="text-cream d-block">Email</strong><span class="text-muted-koi">{{ enquiry.customer_email }}</span></li>
+          {% if enquiry.customer_phone %}<li><strong class="text-cream d-block">Phone</strong><span class="text-muted-koi">{{ enquiry.customer_phone }}</span></li>{% endif %}
+          <li><strong class="text-cream d-block">Country</strong><span class="text-muted-koi">{{ enquiry.country or 'Sri Lanka' }}</span></li>
+          <li><strong class="text-cream d-block">Submitted</strong><span class="text-muted-koi">{{ enquiry.created_at }}</span></li>
+        </ul>
+      </div>
+
+      {% if current_user.role == 'Admin' %}
+      <div class="koi-card-static" style="border-color: var(--border-gold);">
+        <span class="section-label">Admin Update</span>
+        <form method="post" action="{{ url_for('enquiries.update_status', enquiry_id=enquiry.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="enqStatus">Status</label>
+            <select class="form-select" id="enqStatus" name="status">
+              {% for s in statuses %}
+              <option value="{{ s }}" {% if enquiry.status == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="adminNote">Internal note</label>
+            <textarea class="form-control" id="adminNote" name="admin_note" rows="3">{{ enquiry.admin_note or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn-koi-secondary w-100">Update Status</button>
+        </form>
+      </div>
+      {% elif enquiry.admin_note and current_user.role == 'Owner' %}
+      <div class="koi-card-static">
+        <span class="section-label">Admin Note</span>
+        <p class="small text-muted-koi mb-0">{{ enquiry.admin_note }}</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

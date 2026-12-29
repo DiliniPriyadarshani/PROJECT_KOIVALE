@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Quotation' if quotation else 'Create Quotation' }} — {{ app_name }}{% endblock %}
+{% block main_class %}enquiry-quotation-page{% endblock %}
+{% block content %}
+<div class="koi-container" style="max-width: 980px;">
+  <div class="mb-3">
+    <a href="{{ url_for('enquiries.detail_enquiry', enquiry_id=enquiry.id) }}" class="btn-koi-secondary btn-sm-koi">&larr; Back to {{ enquiry.enquiry_code }}</a>
+  </div>
+  <div class="koi-card-static">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+      <div>
+        <span class="section-label">Linked to {{ enquiry.enquiry_code }}</span>
+        <h1 class="h2 mb-1">{{ 'Edit ' ~ quotation.quotation_code if quotation else 'Build Quotation' }}</h1>
+        <p class="small text-muted-koi mb-0">Buyer: <strong class="text-cream">{{ enquiry.customer_name }}</strong> {% if enquiry.company_name %}({{ enquiry.company_name }}){% endif %} &middot; Currency: <strong class="text-gold">{{ currency_code }}</strong></p>
+      </div>
+    </div>
+
+    <form method="post" action="{{ url_for('quotations.edit_quotation', quotation_id=quotation.id) if quotation else url_for('quotations.create_from_enquiry', enquiry_id=enquiry.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div id="quotationItemsContainer">
+        {% for row in rows %}
+        <div class="item-row-card quotation-item-row">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label">Species *</label>
+              <select class="form-select quot-species" name="species_id[]" required>
+                <option value="">Choose species...</option>
+                {% for s in species_list %}
+                <option value="{{ s.id }}" data-price="{{ '%.2f'|format(s.reference_price) }}"
+                        {% if row.species_id == (s.id|string) %}selected{% endif %}>
+                  {{ s.name }} ({{ s.category }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Qty *</label>
+              <input type="number" class="form-control quot-qty" name="quantity[]" value="{{ row.quantity }}" min="1" step="1" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Unit Price ({{ currency_symbol }}) *</label>
+              <input type="number" class="form-control quot-price" name="unit_price[]" value="{{ row.unit_price }}" min="0" step="0.01" required>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Line Total</label>
+              <div class="form-control fw-semibold text-cream quot-line-total" style="pointer-events: none;">{{ currency_symbol }} 0.00</div>
+            </div>
+            <div class="col-md-1">
+              <button type="button" class="btn-koi-danger w-100 px-2 remove-quot-row" title="Remove row">&times;</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <button type="button" class="btn-koi-secondary btn-sm-koi" id="addQuotRowBtn">+ Add Line Item</button>
+        <div class="p-3 px-4 rounded-4" style="background: rgba(5, 24, 20, 0.8); border: 1px solid var(--border-gold);">
+          <span class="small text-gold text-uppercase me-3" style="letter-spacing: 0.12em;">Grand Total ({{ currency_code }})</span>
+          <strong class="font-serif fs-4 text-cream" id="quotationGrandTotalPreview" data-symbol="{{ currency_symbol }}">{{ currency_symbol }} 0.00</strong>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label" for="quotValid">Valid until *</label>
+          <input type="date" class="form-control" id="quotValid" name="valid_until" value="{{ valid_until }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="quotStatus">Save as *</label>
+          <select class="form-select" id="quotStatus" name="status">
+            <option value="Draft" {% if status == 'Draft' %}selected{% endif %}>Draft (internal only)</option>
+            <option value="Sent" {% if status == 'Sent' %}selected{% endif %}>Sent (visible to customer)</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="quotNotes">Terms &amp; notes</label>
+          <textarea class="form-control" id="quotNotes" name="notes" rows="3">{{ notes }}</textarea>
+          <div class="form-text">All line totals and the grand total are recalculated strictly on the server before saving.</div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn-koi-primary">Save Quotation &#8599;</button>
+        <a href="{{ url_for('enquiries.detail_enquiry', enquiry_id=enquiry.id) }}" class="btn-koi-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<template id="quotationRowTemplate">
+  <div class="item-row-card quotation-item-row">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label">Species *</label>
+        <select class="form-select quot-species" name="species_id[]" required>
+          <option value="">Choose species...</option>
+          {% for s in species_list %}
+          <option value="{{ s.id }}" data-price="{{ '%.2f'|format(s.reference_price) }}">{{ s.name }} ({{ s.category }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Qty *</label>
+        <input type="number" class="form-control quot-qty" name="quantity[]" min="1" step="1" value="1" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Unit Price ({{ currency_symbol }}) *</label>
+        <input type="number" class="form-control quot-price" name="unit_price[]" min="0" step="0.01" value="0.00" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Line Total</label>
+        <div class="form-control fw-semibold text-cream quot-line-total" style="pointer-events: none;">{{ currency_symbol }} 0.00</div>
+      </div>
+      <div class="col-md-1">
+        <button type="button" class="btn-koi-danger w-100 px-2 remove-quot-row" title="Remove row">&times;</button>
+      </div>
+    </div>
+  </div>
+</template>
+{% endblock %}

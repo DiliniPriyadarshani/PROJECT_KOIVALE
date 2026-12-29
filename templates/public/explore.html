@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Explore Fish — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Wholesale Catalogue</span>
+      <h1>Explore ornamental fish</h1>
+    </div>
+    {% if current_user and current_user.role == 'Customer' %}
+    <a href="{{ url_for('enquiries.create_enquiry') }}" class="btn-koi-primary">New Enquiry &#8599;</a>
+    {% elif not current_user %}
+    <a href="{{ url_for('auth.register') }}" class="btn-koi-primary">Register to Enquire &#8599;</a>
+    {% endif %}
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <form method="get" action="{{ url_for('public.explore') }}" class="koi-card-static mb-4 py-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label" for="searchInput">Search varieties</label>
+        <input type="text" class="form-control" id="searchInput" name="q" value="{{ search }}" placeholder="e.g. Kohaku, Betta, Goldfish...">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="categorySelect">Category</label>
+        <select class="form-select" id="categorySelect" name="category">
+          <option value="">All categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn-koi-primary flex-grow-1">Filter</button>
+        {% if search or selected_category %}
+        <a href="{{ url_for('public.explore') }}" class="btn-koi-secondary">Reset</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for item in species_list %}
+    <div class="col-md-6 col-lg-4">
+      <div class="koi-card koi-card-hover species-card">
+        <div class="species-card-img-wrap">
+          <img src="{{ url_for('static', filename='img/' ~ (item.image_filename or 'species-kohaku.jpg')) }}"
+               alt="{{ item.name }}">
+          <span class="koi-badge koi-badge-active" style="position: absolute; top: 14px; left: 14px;">
+            <span class="dot"></span> {{ item.category }}
+          </span>
+        </div>
+        <div class="species-card-body">
+          <h2 class="h4 mb-1">{{ item.name }}</h2>
+          {% if item.scientific_name %}
+          <div class="small fst-italic text-muted-koi mb-2">{{ item.scientific_name }}</div>
+          {% endif %}
+          <p class="text-muted-koi small mb-3" style="flex: 1;">
+            {{ (item.description or '')[:115] }}{% if (item.description or '')|length > 115 %}...{% endif %}
+          </p>
+          <div class="d-flex justify-content-between align-items-center py-2 mb-3" style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+            <div>
+              <div class="small text-muted-koi">Ref. price ({{ currency_code }})</div>
+              <div class="fw-semibold text-cream">{{ item.reference_price | money }}</div>
+            </div>
+            <div class="text-end">
+              <div class="small text-muted-koi">Available</div>
+              <div class="fw-semibold {% if item.available_qty > 0 %}text-success-koi{% else %}text-muted-koi{% endif %}">
+                {{ item.available_qty | num }}
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('public.species_detail', species_id=item.id) }}" class="btn-koi-secondary flex-grow-1">Details</a>
+            {% if current_user and current_user.role == 'Customer' %}
+            <a href="{{ url_for('enquiries.create_enquiry', species_id=item.id) }}" class="btn-koi-primary">Enquire &#8599;</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+      <div class="koi-card-static koi-empty">
+        <h4>No matching varieties found</h4>
+        <p class="mb-3">Try clearing your search filter to browse all available fish.</p>
+        <a href="{{ url_for('public.explore') }}" class="btn-koi-secondary">Show all fish</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

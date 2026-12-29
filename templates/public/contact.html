@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}{% if is_admin_inbox %}Customer Messages{% else %}Contact{% endif %} — {{ app_name }}{% endblock %}
+{% block main_class %}contact-page{% endblock %}
+{% block content %}
+<div class="koi-container">
+  {% if is_admin_inbox %}
+  <!-- Admin Inbox View -->
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Admin Inbox</span>
+      <h1>Customer Messages</h1>
+    </div>
+    <span class="koi-badge koi-badge-gold">
+      <span class="dot"></span>
+      {{ counts.new_count | num }} awaiting reply
+    </span>
+  </div>
+
+  <div class="koi-subnav">
+    <a href="{{ url_for('public.contact') }}" class="{% if not status_filter %}active{% endif %}">
+      All ({{ counts.total_count | num }})
+    </a>
+    <a href="{{ url_for('public.contact', status='New') }}" class="{% if status_filter == 'New' %}active{% endif %}">
+      New ({{ counts.new_count | num }})
+    </a>
+    <a href="{{ url_for('public.contact', status='Replied') }}" class="{% if status_filter == 'Replied' %}active{% endif %}">
+      Replied ({{ counts.replied_count | num }})
+    </a>
+  </div>
+
+  <div class="koi-table-wrap">
+    <div class="table-scroll">
+      <table class="koi-table">
+        <thead>
+          <tr>
+            <th>Sender</th>
+            <th>Subject</th>
+            <th>Received</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in messages %}
+          <tr class="contact-message-row">
+            <td>
+              <div class="fw-semibold text-cream">{{ m.sender_name }}</div>
+              <div class="small text-muted-koi">
+                {{ m.sender_email }}
+                {% if m.sender_role %}
+                  &middot; <span class="text-gold">{{ m.sender_role }}</span>
+                {% else %}
+                  &middot; Visitor
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <a href="{{ url_for('public.contact_message_detail', msg_id=m.id) }}" class="fw-medium text-cream">
+                {{ m.subject }}
+              </a>
+              <div class="small text-muted-koi">
+                {{ m.message[:75] }}{% if m.message|length > 75 %}...{% endif %}
+              </div>
+            </td>
+            <td class="small text-muted-koi text-nowrap">{{ m.created_at }}</td>
+            <td>
+              {% if m.status == 'Replied' %}
+              <span class="koi-badge koi-badge-active"><span class="dot"></span>Replied</span>
+              {% else %}
+              <span class="koi-badge koi-badge-new"><span class="dot"></span>New</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('public.contact_message_detail', msg_id=m.id) }}"
+                 class="{% if m.status == 'New' %}btn-koi-primary{% else %}btn-koi-secondary{% endif %} btn-sm-koi">
+                {% if m.status == 'New' %}Open &amp; Reply &#8599;{% else %}View{% endif %}
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="koi-empty">
+              <h4>No messages yet</h4>
+              <p class="mb-0">Messages sent by customers or visitors from the Contact page will appear here.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Visitor & Customer Contact Form -->
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Get in Touch</span>
+      <h1>Contact KOIVALE</h1>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="koi-card-static h-100">
+        <span class="section-label">Farm Office</span>
+        <h2 class="h3 mb-3">Direct wholesale &amp; general enquiries</h2>
+        <p class="text-muted-koi">
+          For retail shops and wholesale buyers requesting formal pricing across one or more fish species, please sign in and use the Enquiry module so every quotation is tracked cleanly.
+        </p>
+        <ul class="list-unstyled d-grid gap-3 mt-4 mb-0 small">
+          <li><strong class="text-cream d-block">Currency</strong><span class="text-muted-koi">{{ currency_code }} ({{ currency_symbol }}) — single currency only</span></li>
+          <li><strong class="text-cream d-block">Location</strong><span class="text-muted-koi">Sri Lanka (Local Ornamental Fish Farm Demo)</span></li>
+          <li><strong class="text-cream d-block">Email</strong><span class="text-muted-koi">info@koivale.lk</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="koi-card-static">
+        <h2 class="h4 mb-3">Send a message</h2>
+        <form method="post" action="{{ url_for('public.contact') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="senderName">Your name *</label>
+              <input type="text" class="form-control" id="senderName" name="sender_name" value="{{ form.sender_name }}" required minlength="2">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="senderEmail">Email address *</label>
+              <input type="email" class="form-control" id="senderEmail" name="sender_email" value="{{ form.sender_email }}" {% if current_user %}readonly{% else %}required{% endif %}>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="subject">Subject *</label>
+              <input type="text" class="form-control" id="subject" name="subject" value="{{ form.subject }}" required minlength="3">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="message">Message *</label>
+              <textarea class="form-control" id="message" name="message" rows="5" required minlength="10">{{ form.message }}</textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn-koi-primary">Send Message &#8599;</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% if current_user %}
+  <!-- Signed-in user's sent messages & Admin replies -->
+  <div class="mt-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+      <div>
+        <span class="section-label">Your Conversations</span>
+        <h2 class="h3 mb-0">My Messages &amp; Replies</h2>
+      </div>
+    </div>
+
+    {% if my_messages %}
+    <div class="d-grid gap-3">
+      {% for m in my_messages %}
+      <div class="koi-card-static contact-message-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <h3 class="h5 mb-1">
+              <a href="{{ url_for('public.contact_message_detail', msg_id=m.id) }}" class="text-cream">{{ m.subject }}</a>
+            </h3>
+            <div class="small text-muted-koi">Sent {{ m.created_at }}</div>
+          </div>
+          {% if m.status == 'Replied' %}
+          <span class="koi-badge koi-badge-active"><span class="dot"></span>Admin Replied</span>
+          {% else %}
+          <span class="koi-badge koi-badge-new"><span class="dot"></span>Waiting for reply</span>
+          {% endif %}
+        </div>
+        <p class="text-muted-koi small mb-0">{{ m.message }}</p>
+
+        {% if m.admin_reply %}
+        <div class="contact-message-panel contact-message-reply mt-3 p-3 rounded-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+            <span class="small text-gold fw-semibold text-uppercase" style="letter-spacing: 0.1em;">
+              Reply from {{ m.replied_by_name or 'Admin' }}
+            </span>
+            {% if m.replied_at %}
+            <span class="small text-muted-koi">{{ m.replied_at }}</span>
+            {% endif %}
+          </div>
+          <p class="text-cream small mb-0" style="white-space: pre-line;">{{ m.admin_reply }}</p>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="koi-card-static koi-empty">
+      <p class="mb-0">You haven't sent any messages yet. Messages you send above and Admin replies will appear here.</p>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

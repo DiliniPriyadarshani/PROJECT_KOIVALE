@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ batch.batch_code }} — {{ app_name }}{% endblock %}
+{% block main_class %}inventory-theme-page charcoal-management-page{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <a href="{{ url_for('batches.list_batches') }}" class="small text-gold d-inline-block mb-2">&larr; Back to Batches</a>
+      <h1>{{ batch.batch_code }} &middot; <span class="text-cream">{{ batch.species_name }}</span></h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <span class="koi-badge koi-badge-{{ batch.status|lower }} align-self-center"><span class="dot"></span>{{ batch.status }}</span>
+      {% if current_user.role in ('Admin', 'Employee') and batch.status != 'Closed' and batch.current_quantity > 0 %}
+      <a href="{{ url_for('mortality.record_mortality', batch_id=batch.id) }}" class="btn-koi-primary btn-sm-koi">Record Mortality &#8599;</a>
+      {% endif %}
+      {% if current_user.role in ('Admin', 'Employee') %}
+      <a href="{{ url_for('batches.edit_batch', batch_id=batch.id) }}" class="btn-koi-secondary btn-sm-koi">Edit Batch</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Initial Quantity</div>
+        <div class="koi-stat-value">{{ batch.initial_quantity | num }}</div>
+        <div class="koi-stat-note">Started {{ batch.start_date }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Current Stock</div>
+        <div class="koi-stat-value text-success-koi">{{ batch.current_quantity | num }}</div>
+        <div class="koi-stat-note">Live tracked count</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Assigned Tank</div>
+        <div class="koi-stat-value fs-3">{{ batch.tank_code }}</div>
+        <div class="koi-stat-note">{{ batch.tank_name }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="koi-stat-card">
+        <div class="koi-stat-label">Category</div>
+        <div class="koi-stat-value fs-3">{{ batch.category }}</div>
+        <div class="koi-stat-note">{{ batch.tank_location }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% if batch.notes %}
+  <div class="koi-card-static mb-4 py-3">
+    <div class="section-label mb-1">Batch Notes</div>
+    <p class="mb-0 text-muted-koi">{{ batch.notes }}</p>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="koi-table-wrap">
+        <div class="p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Mortality History</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead><tr><th>Date</th><th>Count</th><th>Cause / Note</th><th>By</th></tr></thead>
+            <tbody>
+              {% for m in mortality_logs %}
+              <tr>
+                <td class="small text-muted-koi text-nowrap">{{ m.record_date }}</td>
+                <td class="fw-semibold text-koi">-{{ m.count | num }}</td>
+                <td class="small">{{ m.cause_note }}</td>
+                <td class="small text-muted-koi">{{ m.recorded_by_name }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-center text-muted-koi py-4">No mortality recorded for this batch.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="koi-table-wrap">
+        <div class="p-3 px-4" style="border-bottom: 1px solid var(--border);">
+          <h2 class="h5 mb-0">Manual Stock Adjustments</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="koi-table">
+            <thead><tr><th>Type</th><th>Change</th><th>Result</th><th>Reason</th></tr></thead>
+            <tbody>
+              {% for a in adjustments %}
+              <tr>
+                <td><span class="koi-badge"><span class="dot"></span>{{ a.adjustment_type }}</span></td>
+                <td class="fw-semibold {% if a.quantity_change >= 0 %}text-success-koi{% else %}text-koi{% endif %}">{{ "%+d"|format(a.quantity_change) }}</td>
+                <td>{{ a.previous_quantity | num }} &rarr; {{ a.new_quantity | num }}</td>
+                <td class="small text-muted-koi">{{ a.reason }} <span class="d-block">({{ a.adjusted_by_name }})</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-center text-muted-koi py-4">No manual adjustments logged.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

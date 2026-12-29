@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Batches — {{ app_name }}{% endblock %}
+{% block main_class %}tanks-workspace-background{% endblock %}
+{% block content %}
+<div class="koi-container">
+  <div class="koi-page-header">
+    <div>
+      <span class="section-label">Production Tracking</span>
+      <h1>Fish Batches</h1>
+    </div>
+    {% if current_user.role in ('Admin', 'Employee') %}
+    <a href="{{ url_for('batches.create_batch') }}" class="btn-koi-primary">Create Batch &#8599;</a>
+    {% endif %}
+  </div>
+
+  <form method="get" action="{{ url_for('batches.list_batches') }}" class="koi-card-static mb-4 py-3">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label" for="statusFilter">Status</label>
+        <select class="form-select" id="statusFilter" name="status">
+          <option value="">All statuses</option>
+          {% for s in statuses %}
+          <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="tankFilter">Tank</label>
+        <select class="form-select" id="tankFilter" name="tank_id">
+          <option value="">All tanks</option>
+          {% for t in tanks %}
+          <option value="{{ t.id }}" {% if tank_filter == (t.id|string) %}selected{% endif %}>{{ t.code }} — {{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn-koi-primary flex-grow-1">Apply Filter</button>
+        {% if status_filter or tank_filter %}
+        <a href="{{ url_for('batches.list_batches') }}" class="btn-koi-secondary">Reset</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  <div class="koi-table-wrap">
+    <div class="table-scroll">
+      <table class="koi-table">
+        <thead>
+          <tr>
+            <th>Batch Code</th>
+            <th>Species</th>
+            <th>Tank</th>
+            <th>Start Date</th>
+            <th>Initial</th>
+            <th>Current</th>
+            <th>Mortality</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in batches %}
+          <tr>
+            <td><a href="{{ url_for('batches.detail_batch', batch_id=b.id) }}" class="fw-semibold text-cream">{{ b.batch_code }}</a></td>
+            <td>{{ b.species_name }}</td>
+            <td><span class="text-gold">{{ b.tank_code }}</span> <span class="small text-muted-koi">{{ b.tank_name }}</span></td>
+            <td class="small text-muted-koi">{{ b.start_date }}</td>
+            <td class="text-muted-koi">{{ b.initial_quantity | num }}</td>
+            <td class="fw-semibold text-success-koi">{{ b.current_quantity | num }}</td>
+            <td class="{% if b.total_mortality > 0 %}text-koi{% else %}text-muted-koi{% endif %}">{{ b.total_mortality | num }}</td>
+            <td><span class="koi-badge koi-badge-{{ b.status|lower }}"><span class="dot"></span>{{ b.status }}</span></td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('batches.detail_batch', batch_id=b.id) }}" class="btn-koi-secondary btn-sm-koi">View</a>
+              {% if current_user.role in ('Admin', 'Employee') %}
+              <a href="{{ url_for('batches.edit_batch', batch_id=b.id) }}" class="btn-koi-secondary btn-sm-koi ms-1">Edit</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="koi-empty">No batches match the selected filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

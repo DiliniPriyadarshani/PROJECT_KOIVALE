@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}KOIVALE — Ornamental Fish Farm &amp; Wholesale Enquiry System{% endblock %}
+{% block main_class %}home-main{% endblock %}
+{% block flash_style %}margin-top: 5.75rem !important;{% endblock %}
+
+{% block content %}
+<!-- Home Page Ambient Background Video -->
+<div class="home-video-backdrop" aria-hidden="true">
+  <video class="home-video-media" autoplay muted loop playsinline preload="metadata"
+         poster="{{ url_for('static', filename='img/hero-koi-pond.jpg') }}">
+    <source src="{{ url_for('static', filename='img/koivale-ambient.mp4') }}" type="video/mp4">
+  </video>
+  <div class="home-video-overlay"></div>
+</div>
+
+<!-- Hero Section -->
+<section class="koi-hero has-video-bg">
+  <div class="koi-container">
+    <div class="koi-hero-centered mx-auto text-center">
+      <span class="koi-badge koi-badge-gold mb-4">
+        <span class="dot" style="background: var(--gold);"></span>
+        Welcome to KOIVALE
+      </span>
+      <h1 class="koi-hero-title">
+        Discover beautiful <span>ornamental fish,</span> all in one place.
+      </h1>
+      <p class="koi-hero-copy mx-auto">
+        Explore our available fish varieties, find the fish you love, and send us your enquiry. Our team will review your request and provide a quotation for you.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('public.explore') }}" class="btn-koi-primary">Explore Fish &#8599;</a>
+        {% if current_user %}
+          <a href="{{ url_for('dashboard.index') }}" class="btn-koi-secondary">Open Workspace</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn-koi-secondary">Sign in</a>
+        {% endif %}
+      </div>
+
+      <div class="koi-hero-steps-bar mx-auto mt-5" aria-label="How KOIVALE works">
+        <div class="koi-hero-step-item">
+          <span class="koi-hero-step-num">01</span>
+          <span class="koi-hero-step-text">Explore Fish.</span>
+        </div>
+        <div class="koi-hero-step-item">
+          <span class="koi-hero-step-num">02</span>
+          <span class="koi-hero-step-text">Send an Enquiry.</span>
+        </div>
+        <div class="koi-hero-step-item">
+          <span class="koi-hero-step-num">03</span>
+          <span class="koi-hero-step-text">Get Your Quotation.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Species -->
+<section class="koi-section">
+  <div class="koi-container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="section-label">Signature Lines</span>
+        <h2 class="mb-0">Featured ornamental varieties</h2>
+      </div>
+      <a href="{{ url_for('public.explore') }}" class="btn-koi-secondary btn-sm-koi">View full catalogue &#8599;</a>
+    </div>
+
+    <div class="row g-4">
+      {% for item in featured_species %}
+      <div class="col-md-4">
+        <div class="koi-card koi-card-hover species-card">
+          <div class="species-card-img-wrap">
+            <img src="{{ url_for('static', filename='img/' ~ (item.image_filename or 'species-kohaku.jpg')) }}"
+                 alt="{{ item.name }}">
+            <span class="koi-badge koi-badge-active" style="position: absolute; top: 14px; left: 14px;">
+              <span class="dot"></span> {{ item.category }}
+            </span>
+          </div>
+          <div class="species-card-body">
+            <h3 class="h4 mb-1">{{ item.name }}</h3>
+            {% if item.scientific_name %}
+            <div class="small fst-italic text-muted-koi mb-2">{{ item.scientific_name }}</div>
+            {% endif %}
+            <p class="text-muted-koi small mb-3" style="flex: 1;">
+              {{ (item.description or '')[:120] }}{% if (item.description or '')|length > 120 %}...{% endif %}
+            </p>
+            <div class="d-flex justify-content-between align-items-center pt-3 mb-3" style="border-top: 1px solid var(--border);">
+              <div>
+                <div class="small text-muted-koi">Reference price</div>
+                <div class="fw-semibold text-cream">{{ item.reference_price | money }}</div>
+              </div>
+              <div class="text-end">
+                <div class="small text-muted-koi">Live stock</div>
+                <div class="fw-semibold text-success-koi">{{ item.available_qty | num }}</div>
+              </div>
+            </div>
+            <a href="{{ url_for('public.species_detail', species_id=item.id) }}" class="btn-koi-secondary w-100">View details &#8599;</a>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12">
+        <div class="koi-card-static koi-empty">
+          <h4>No featured varieties yet</h4>
+          <p class="mb-0">Sign in as Admin to add ornamental fish varieties to the catalogue.</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
