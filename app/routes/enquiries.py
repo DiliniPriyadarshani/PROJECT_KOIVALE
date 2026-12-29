@@ -43,7 +43,7 @@ def list_enquiries():
             JOIN users u ON u.id = e.customer_id
             LEFT JOIN enquiry_items ei ON ei.enquiry_id = e.id
             {where}
-            GROUP BY e.id
+            GROUP BY e.id, u.full_name, u.company_name, u.country
             ORDER BY e.created_at DESC, e.id DESC""",
         tuple(params),
     )

@@ -89,7 +89,7 @@ def list_quotations():
             JOIN users u ON u.id = q.customer_id
             LEFT JOIN quotation_items qi ON qi.quotation_id = q.id
             {where}
-            GROUP BY q.id
+            GROUP BY q.id, e.enquiry_code, u.full_name, u.company_name
             ORDER BY q.created_at DESC, q.id DESC""",
         tuple(params),
     )

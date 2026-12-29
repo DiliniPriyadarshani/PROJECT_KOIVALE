@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from flask import Blueprint, render_template
 
 from app.auth import current_user, login_required
@@ -42,14 +43,16 @@ def index():
         )
 
     # Farm staff roles (Admin, Owner, Employee)
+    thirty_days_ago = date.today() - timedelta(days=30)
     summary = query_one(
         """SELECT
              (SELECT COUNT(*) FROM tanks WHERE status = 'Active') AS active_tanks,
              (SELECT COUNT(*) FROM batches WHERE status IN ('Active', 'Growing', 'Ready')) AS active_batches,
              (SELECT COALESCE(SUM(current_quantity), 0) FROM batches WHERE status IN ('Active', 'Growing', 'Ready')) AS total_stock,
-             (SELECT COALESCE(SUM(count), 0) FROM mortality_records WHERE record_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)) AS mortality_30d,
+             (SELECT COALESCE(SUM(count), 0) FROM mortality_records WHERE record_date >= %s) AS mortality_30d,
              (SELECT COUNT(*) FROM enquiries WHERE status IN ('New', 'In review')) AS open_enquiries,
-             (SELECT COUNT(*) FROM quotations WHERE status = 'Sent') AS sent_quotations"""
+             (SELECT COUNT(*) FROM quotations WHERE status = 'Sent') AS sent_quotations""",
+        (thirty_days_ago,),
     )
     recent_mortality = query_all(
         """SELECT m.id, m.record_date, m.count, m.cause_note, b.batch_code, s.name AS species_name

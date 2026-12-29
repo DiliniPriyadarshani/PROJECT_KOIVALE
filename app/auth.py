@@ -78,7 +78,7 @@ def login():
         user = query_one(
             """SELECT id, full_name, email, password_hash, role, is_active
                FROM users
-               WHERE email = %s""",
+               WHERE LOWER(email) = LOWER(%s)""",
             (email,),
         )
         if not user or not user["is_active"] or not check_password_hash(user["password_hash"], password):
@@ -129,7 +129,10 @@ def register():
             errors.append("Passwords do not match.")
 
         if not errors:
-            existing = query_one("SELECT id FROM users WHERE email = %s", (form_data["email"],))
+            existing = query_one(
+                "SELECT id FROM users WHERE LOWER(email) = LOWER(%s)",
+                (form_data["email"],),
+            )
             if existing:
                 errors.append("An account with that email address already exists.")
 

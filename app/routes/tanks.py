@@ -1,5 +1,6 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from pymysql.err import IntegrityError
+from psycopg import IntegrityError as PostgresIntegrityError
+from pymysql.err import IntegrityError as MySQLIntegrityError
 
 from app.auth import roles_required
 from app.db import execute, query_all, query_one
@@ -74,7 +75,7 @@ def create_tank():
                    VALUES (%s, %s, %s, %s, %s, %s)""",
                 (form["code"], form["name"], capacity, form["location"], form["notes"] or None, form["status"]),
             )
-        except IntegrityError:
+        except (MySQLIntegrityError, PostgresIntegrityError):
             flash("A tank with that code already exists.", "danger")
             return render_template("tanks/form.html", form=form, tank=None, statuses=TANK_STATUSES), 400
 

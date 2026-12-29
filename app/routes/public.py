@@ -46,7 +46,7 @@ def explore():
         conditions.append("s.category = %s")
         params.append(category)
     if search:
-        conditions.append("(s.name LIKE %s OR s.scientific_name LIKE %s OR s.description LIKE %s)")
+        conditions.append("(LOWER(s.name) LIKE LOWER(%s) OR LOWER(s.scientific_name) LIKE LOWER(%s) OR LOWER(s.description) LIKE LOWER(%s))")
         like = f"%{search}%"
         params.extend([like, like, like])
 

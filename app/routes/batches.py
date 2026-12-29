@@ -1,6 +1,7 @@
 from datetime import date
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from pymysql.err import IntegrityError
+from psycopg import IntegrityError as PostgresIntegrityError
+from pymysql.err import IntegrityError as MySQLIntegrityError
 
 from app.auth import current_user, roles_required
 from app.db import execute, query_all, query_one
@@ -182,7 +183,7 @@ def create_batch():
                     user["id"],
                 ),
             )
-        except IntegrityError:
+        except (MySQLIntegrityError, PostgresIntegrityError):
             flash("A batch with that code already exists.", "danger")
             return render_template(
                 "batches/form.html",

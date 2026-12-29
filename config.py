@@ -14,6 +14,9 @@ class Config:
     MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
     MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "koivale_db")
 
+    # When configured, use Supabase PostgreSQL instead of the local MySQL setup.
+    SUPABASE_DATABASE_URL = os.getenv("SUPABASE_DATABASE_URL", "").strip()
+
     # Single currency only (per project scope)
     CURRENCY_CODE = os.getenv("CURRENCY_CODE", "LKR").upper()
     CURRENCY_SYMBOL = os.getenv("CURRENCY_SYMBOL", "Rs.")

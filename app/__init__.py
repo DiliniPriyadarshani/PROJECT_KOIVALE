@@ -3,6 +3,7 @@ import secrets
 from decimal import Decimal
 from flask import Flask, abort, render_template, request, session
 import pymysql
+import psycopg
 
 from config import Config
 from app.db import close_db_connection
@@ -98,10 +99,17 @@ def create_app(test_config=None):
         return render_template("errors/500.html"), 500
 
     @app.errorhandler(pymysql.MySQLError)
-    def database_error(_err):
+    def mysql_database_error(_err):
         return render_template(
             "errors/500.html",
             message="Could not connect to the MySQL database (koivale_db). Please verify XAMPP MySQL is running and your .env credentials are correct.",
+        ), 500
+
+    @app.errorhandler(psycopg.Error)
+    def postgres_database_error(_err):
+        return render_template(
+            "errors/500.html",
+            message="Could not connect to the PostgreSQL database. Please verify the Supabase database configuration.",
         ), 500
 
     # Register Blueprints

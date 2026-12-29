@@ -1,5 +1,6 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
-from pymysql.err import IntegrityError
+from psycopg import IntegrityError as PostgresIntegrityError
+from pymysql.err import IntegrityError as MySQLIntegrityError
 
 from app.auth import roles_required
 from app.db import execute, query_all, query_one
@@ -95,7 +96,7 @@ def create_species():
                     1 if form["is_active"] else 0,
                 ),
             )
-        except IntegrityError:
+        except (MySQLIntegrityError, PostgresIntegrityError):
             flash("A species with that name already exists.", "danger")
             return render_template("species/form.html", form=form, item=None, images=ALLOWED_IMAGES), 400
 
@@ -180,7 +181,7 @@ def edit_species(species_id):
                     species_id,
                 ),
             )
-        except IntegrityError:
+        except (MySQLIntegrityError, PostgresIntegrityError):
             flash("Another species already uses that name.", "danger")
             return render_template("species/form.html", form=form, item=item, images=ALLOWED_IMAGES), 400
 
